@@ -56,13 +56,33 @@ button{display:none}.meta{padding-bottom:9px;font-size:9pt}h1{font-size:26pt;mar
 .example{padding:13px 18px}.example h2{font-size:12pt}.flow{margin:10px 0;font-size:9.5pt;gap:5px}.flow b{padding:7px 3px}.example p{font-size:9.5pt}
 section{margin-top:16px}h2{font-size:14pt}.two{gap:12px;margin-top:10px}article{padding:12px 15px}h3{font-size:14pt}article .head{font-size:9pt}article>p{font-size:10pt;margin:4px 0 8px}
 li{font-size:9.5pt;line-height:1.5;margin:7px 0;padding-left:23px}li:before{font-size:8pt}.result{font-size:9pt;margin-top:9px;padding-top:8px}.note{font-size:9.5pt;margin-top:10px}dl{margin-top:8px}dl>div{font-size:9.5pt;padding:9px 0;grid-template-columns:14% 45% 41%}.foot{margin-top:14px;font-size:8.5pt}}
+
+nav{display:flex;justify-content:space-between;gap:16px;font-size:14px;margin-top:16px;flex-wrap:wrap}
+nav a,.arch a{color:var(--ac,var(--teal));text-underline-offset:4px}
+.arch{--ac:var(--teal);--tint:var(--pale);border-top:1px solid var(--line);padding-top:28px;margin-top:48px;break-before:page}
+#full{--ac:var(--blue);--tint:var(--lav)}
+.arch .head{color:var(--ac);font-size:14px;font-weight:bold;letter-spacing:.05em}
+.arch h2{font-size:30px;margin:10px 0 8px}
+.arch figure{margin:20px auto;background:#f6f9fa;padding:15px 8px;border:1px solid #e0e9ea;border-radius:10px;overflow-x:auto}
+.arch svg{display:block;width:100%;height:auto;margin:auto;min-width:590px;max-width:800px}
+.arch svg text{font:600 16px "Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;text-anchor:middle}
+.arch svg .small{font-size:14px;font-weight:500}
+.arch dl>div{grid-template-columns:21% 79%}
+.arch dl dt{color:var(--ac)}
+.arch .take{margin-top:18px;background:var(--tint);padding:13px 18px;border-radius:6px}
+.arch .take strong{color:var(--ac)}
+.arch .foot{margin-top:15px}
+.hint{display:none}
+@media screen and (max-width:700px){.arch h2{font-size:23px}.hint{display:block;font-size:12px;color:#536a74;margin:10px 0}.arch figure{margin-top:0}.arch .head{font-size:12px}}
+@media print{nav,.arch a{display:none}.arch{margin:0;padding:0;border:none}.arch h2{font-size:19pt;margin:8px 0}.arch figure{margin:12px 0;overflow:visible;padding:9px 0}.arch svg{width:96%;min-width:0}.arch .take{font-size:10pt;margin-top:12px}.arch .foot{font-size:9pt}.arch .head{font-size:10pt}}
 </style>
 </head>
 <body>
-<main>
+<main id="top">
 <header>
 <div class="meta"><div class="brand"><svg width="33" height="22" viewBox="0 0 33 22" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 17H9C15 17 15 5 21 5H29M9 17H29"/><g fill="currentColor"><circle cx="4" cy="17" r="3.4"/><circle cx="29" cy="5" r="3.4"/><circle cx="29" cy="17" r="3.4"/></g></svg>主动服务 Agent · 数据设计</div>
 <span>方向与需求讨论稿<button type="button" onclick="window.print()"><svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 7V2h10v5M5 15H2V7h16v8h-3M5 12h10v6H5z"/></svg>打印 / 存为 PDF</button></span></div>
+<nav><a href="#simple">图 01　简易版 · 三级筛选 ↓</a><a href="#full">图 02　完整版 · 训练反馈 ↓</a></nav>
 <h1>Agent 轨迹质量筛选方案</h1>
 <p class="lead"><strong>建议先选一类错误做对照。</strong> 用盲审确认错误示范是否减少，再看学生在独立任务上是否少犯同类错误。验证有效后，逐步扩展到多种训练任务。</p>
 <div class="route"><b>DeepSeek V4 现网轨迹</b><i>→</i><b>Qwen3.8 27B</b><small>近期验证 SFT，后续扩展至 OPD 和 RL</small></div>
@@ -108,6 +128,86 @@ li{font-size:9.5pt;line-height:1.5;margin:7px 0;padding-left:23px}li:before{font
 </dl>
 </section>
 <footer class="foot"><span>数据侧负责筛选与版本管理，训练及评测侧负责运行与效果验证。</span><span>讨论稿 · 尚未验证训练收益</span></footer>
+<section class="arch" id="simple">
+<div class="head"><span>图 01　/　简易版</span><a href="#top">返回讨论提纲 ↑</a></div>
+<h2>从合规候选池到 SFT 示范</h2><p>利用 stop 请求中的可见历史，先找出可疑行为，再核验证据，最后决定哪些示范适合学生当前的学习目标。首轮只需验证一类错误。</p>
+<span class="hint">可左右滑动查看整张结构图</span>
+<figure tabindex="0"><svg viewBox="0 0 760 500" role="img" aria-label="三级筛选与三个分支" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="line1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#607e88"/></marker></defs>
+<defs><marker id="review1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#006d63"/></marker></defs>
+<defs><marker id="select1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#384e99"/></marker></defs>
+<path d="M380 52V87" fill="none" stroke="#607e88" stroke-width="2"  marker-end="url(#line1)"/>
+<path d="M380 126V161" fill="none" stroke="#607e88" stroke-width="2"  marker-end="url(#line1)"/>
+<path d="M380 200V235" fill="none" stroke="#607e88" stroke-width="2"  marker-end="url(#line1)"/>
+<path d="M380 274V303H132V332" fill="none" stroke="#607e88" stroke-width="2"  marker-end="url(#line1)"/>
+<path d="M380 274V332" fill="none" stroke="#607e88" stroke-width="2"  marker-end="url(#line1)"/>
+<path d="M380 274V303H628V332" fill="none" stroke="#607e88" stroke-width="2"  marker-end="url(#line1)"/>
+<path d="M132 371V408H207V438" fill="none" stroke="#607e88" stroke-width="2"  marker-end="url(#line1)"/>
+<path d="M380 371V408H305V438" fill="none" stroke="#607e88" stroke-width="2"  marker-end="url(#line1)"/>
+<path d="M628 371V438" fill="none" stroke="#607e88" stroke-width="2"  marker-end="url(#line1)"/>
+<g><rect x="235.0" y="14" width="290" height="38" fill="#173b4b" stroke="#173b4b" rx="7"/><text x="380" y="38.5" fill="white">现有 SFT 合规候选池</text></g>
+<g><rect x="235.0" y="88" width="290" height="38" fill="#e2f4ed" stroke="#8dc5b7" rx="7"/><text x="380" y="112.5" fill="#006d63">第一层：确定性过程检查</text></g>
+<g><rect x="235.0" y="162" width="290" height="38" fill="#e2f4ed" stroke="#8dc5b7" rx="7"/><text x="380" y="186.5" fill="#006d63">第二层：关键语义质量检查</text></g>
+<g><rect x="235.0" y="236" width="290" height="38" fill="#e2f4ed" stroke="#8dc5b7" rx="7"/><text x="380" y="260.5" fill="#006d63">第三层：数据选择</text></g>
+<g><rect x="33.0" y="333" width="198" height="38" fill="white" stroke="#a8bdc4" rx="7"/><text x="132" y="357.5" fill="#173b4b">优质示范候选</text></g>
+<g><rect x="281.0" y="333" width="198" height="38" fill="white" stroke="#a8bdc4" rx="7"/><text x="380" y="357.5" fill="#173b4b">普通示范候选</text></g>
+<g><rect x="529.0" y="333" width="198" height="38" fill="#fff1df" stroke="#e3c298" rx="7"/><text x="628" y="357.5" fill="#96551f">低质量或待复核</text></g>
+<g><rect x="101.0" y="439" width="310" height="38" fill="#173b4b" stroke="#173b4b" rx="7"/><text x="256" y="463.5" fill="white">质量筛选版 SFT 数据集</text></g>
+<g><rect x="466.0" y="439" width="284" height="38" fill="#fff1df" stroke="#e3c298" rx="7"/><text x="608" y="463.5" fill="#96551f">错误分析及未来 OPD/RL 任务池</text></g>
+<text x="126" y="112" class="small" fill="#006d63">全量扫描 · 定位疑点</text>
+<text x="126" y="186" class="small" fill="#006d63">按需复核 · 回查证据</text>
+<text x="126" y="260" class="small" fill="#006d63">按监督范围与覆盖选样</text>
+<text x="256" y="398" class="small" fill="#173b4b">共同构建</text>
+<text x="535" y="405" class="small" fill="#96551f">保留线索</text>
+</svg></figure>
+<dl><div><dt>如何发现疑点</dt><dd>先区分工具实际执行的操作，再识别重复和失败。网络超时后重试、同一工具查询不同对象，都可能合理。</dd></div><div><dt>如何确认错误</dt><dd>查当时可见的约束、工具反馈和最终声明。人工混合盲审命中与未命中样本，区分有反证、缺证据和未评审。</dd></div><div><dt>为什么保留普通示范</dt><dd>优质示范优先，普通合格示范补充场景和难度覆盖。确认错误和待复核分开记录。未来复用任务前还要核验初始状态。</dd></div></dl>
+<p class="take"><strong>首轮对照　</strong>仅替换进入监督的确认错误，补入同场景、相近长度的合格样本。先盲审错误是否减少，再用同等训练预算验证学生表现。</p><div class="foot">输出保留样本键、证据位置、监督范围及选择理由，供完整版复用。</div></section>
+<section class="arch" id="full">
+<div class="head"><span>图 02　/　完整版</span><a href="#top">返回讨论提纲 ↑</a></div>
+<h2>从轨迹评价到训练反馈</h2><p>同一份事实分别支持过程和终态判断。评审结果按用途分流，训练后的独立评测再告诉我们应该改判据，还是改选样。</p>
+<span class="hint">可左右滑动查看整张结构图</span>
+<figure tabindex="0"><svg viewBox="0 0 760 636" role="img" aria-label="过程评估、三种训练用途和两条反馈路径" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="line2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#607e88"/></marker></defs>
+<defs><marker id="review2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#006d63"/></marker></defs>
+<defs><marker id="select2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#384e99"/></marker></defs>
+<path d="M380 43V58" fill="none" stroke="#607e88" stroke-width="2"  marker-end="url(#line2)"/>
+<path d="M380 97V112" fill="none" stroke="#607e88" stroke-width="2"  marker-end="url(#line2)"/>
+<path d="M380 151V166" fill="none" stroke="#607e88" stroke-width="2"  marker-end="url(#line2)"/>
+<path d="M380 205V220" fill="none" stroke="#607e88" stroke-width="2"  marker-end="url(#line2)"/>
+<path d="M212 240H247" fill="none" stroke="#607e88" stroke-width="2"  marker-end="url(#line2)"/>
+<path d="M380 259V274" fill="none" stroke="#607e88" stroke-width="2"  marker-end="url(#line2)"/>
+<path d="M380 313V328" fill="none" stroke="#607e88" stroke-width="2"  marker-end="url(#line2)"/>
+<path d="M380 367V384H155V402" fill="none" stroke="#607e88" stroke-width="2"  marker-end="url(#line2)"/>
+<path d="M380 367V402" fill="none" stroke="#607e88" stroke-width="2"  marker-end="url(#line2)"/>
+<path d="M380 367V384H605V402" fill="none" stroke="#607e88" stroke-width="2"  marker-end="url(#line2)"/>
+<path d="M155 441V457H312V473" fill="none" stroke="#607e88" stroke-width="2"  marker-end="url(#line2)"/>
+<path d="M380 441V473" fill="none" stroke="#607e88" stroke-width="2"  marker-end="url(#line2)"/>
+<path d="M605 441V457H448V473" fill="none" stroke="#607e88" stroke-width="2"  marker-end="url(#line2)"/>
+<path d="M380 512V527" fill="none" stroke="#607e88" stroke-width="2"  marker-end="url(#line2)"/>
+<path d="M380 566V581" fill="none" stroke="#607e88" stroke-width="2"  marker-end="url(#line2)"/>
+<path d="M248 601H225" fill="none" stroke="#607e88" stroke-width="2"  marker-end="url(#line2)"/>
+<path d="M121 582V556H18V267H290V260" fill="none" stroke="#006d63" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#review2)"/>
+<path d="M121 620V630H736V348H513" fill="none" stroke="#384e99" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#select2)"/>
+<g><rect x="248.0" y="5" width="264" height="38" fill="#173b4b" stroke="#173b4b" rx="7"/><text x="380" y="29.5" fill="white">只读原始 Trace</text></g>
+<g><rect x="248.0" y="59" width="264" height="38" fill="white" stroke="#a8bdc4" rx="7"/><text x="380" y="83.5" fill="#173b4b">统一解析与事实表</text></g>
+<g><rect x="248.0" y="113" width="264" height="38" fill="white" stroke="#a8bdc4" rx="7"/><text x="380" y="137.5" fill="#173b4b">结构合法性与历史覆盖检查</text></g>
+<g><rect x="248.0" y="167" width="264" height="38" fill="white" stroke="#a8bdc4" rx="7"/><text x="380" y="191.5" fill="#173b4b">确定性过程特征</text></g>
+<g><rect x="248.0" y="221" width="264" height="38" fill="#e2f4ed" stroke="#8dc5b7" rx="7"/><text x="380" y="245.5" fill="#006d63">证据定位与语义评审</text></g>
+<g><rect x="38.0" y="221" width="174" height="38" fill="#e2f4ed" stroke="#8dc5b7" rx="7"/><text x="125" y="245.5" fill="#006d63">人工标注与校准</text></g>
+<g><rect x="248.0" y="275" width="264" height="38" fill="white" stroke="#a8bdc4" rx="7"/><text x="380" y="299.5" fill="#173b4b">过程质量与终态质量标签</text></g>
+<g><rect x="248.0" y="329" width="264" height="38" fill="#e8eefa" stroke="#a8b6e3" rx="7"/><text x="380" y="353.5" fill="#384e99">训练用途判断</text></g>
+<g><rect x="66.0" y="403" width="178" height="38" fill="#e8eefa" stroke="#a8b6e3" rx="7"/><text x="155" y="427.5" fill="#384e99">SFT 示范筛选</text></g>
+<g><rect x="277.5" y="403" width="205" height="38" fill="#e8eefa" stroke="#a8b6e3" rx="7"/><text x="380" y="427.5" fill="#384e99">OPD 初始任务与状态</text></g>
+<g><rect x="505.0" y="403" width="200" height="38" fill="#e8eefa" stroke="#a8b6e3" rx="7"/><text x="605" y="427.5" fill="#384e99">RL 任务与评价条件</text></g>
+<g><rect x="248.0" y="474" width="264" height="38" fill="#173b4b" stroke="#173b4b" rx="7"/><text x="380" y="498.5" fill="white">版本化数据集</text></g>
+<g><rect x="248.0" y="528" width="264" height="38" fill="white" stroke="#a8bdc4" rx="7"/><text x="380" y="552.5" fill="#173b4b">训练与独立评测</text></g>
+<g><rect x="248.0" y="582" width="264" height="38" fill="white" stroke="#a8bdc4" rx="7"/><text x="380" y="606.5" fill="#173b4b">反馈回流与分层分析</text></g>
+<g><rect x="18.0" y="582" width="206" height="38" fill="#e2f4ed" stroke="#8dc5b7" rx="7"/><text x="121" y="606.5" fill="#006d63">候选规则及配比调整</text></g>
+<text x="130" y="315" class="small" fill="#006d63">① 修订评审标准</text>
+<text x="620" y="333" class="small" fill="#384e99">② 调整选样与配比</text>
+</svg></figure>
+<dl><div><dt>三类训练用途</dt><dd>SFT 选值得模仿的示范。OPD 选学生采样和教师反馈所需的状态。RL 选可执行、可判分的任务。三类数据分别版本化。</dd></div><div><dt>反馈 ①　改评审</dt><dd>若人工核实裁判把正常空结果当失败，修正判据并在同一留出集重评，检查误杀和漏判。</dd></div><div><dt>反馈 ②　改选择</dt><dd>若判据可靠，但纠错动作很少进入学生监督，则保持标准不变，调整示范选择或配比，独立验证恢复能力。</dd></div></dl>
+<p class="take"><strong>迭代原则　</strong>先排查模板、截断和判分版本变化。一次只改变一个主要因素，保留旧版和对照结果。</p><div class="foot">架构提案 · 反馈用于提出候选调整，原始轨迹与冻结评测集保持不变。</div></section>
 </main>
 </body>
 </html>
