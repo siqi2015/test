@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent 轨迹质量筛选方案｜方向与需求讨论稿</title>
+<style>
+:root{--ink:#142e3b;--body:#354e5a;--teal:#006d63;--blue:#384e99;--line:#d5dfe2;--pale:#edf7f3;--lav:#f0f3fc}
+*{box-sizing:border-box}
+body{margin:0;background:#edf1f2;color:var(--body);font:16px/1.65 "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif}
+main{max-width:1060px;margin:30px auto;padding:38px 56px 30px;background:white;box-shadow:0 5px 30px #1837440b}
+h1,h2,h3,p,ol,dl,dd{margin:0}h1,h2,h3,strong,dt{color:var(--ink)}
+.meta,.meta span,.brand,.foot,.step,.head{display:flex;align-items:center}
+.meta,.foot,.head{justify-content:space-between}
+.meta{font-size:13px;border-bottom:1px solid var(--line);padding-bottom:15px;color:#576c76}
+.brand{gap:10px;letter-spacing:.05em;font-weight:700;color:var(--teal)}
+svg{flex:none}.meta span{gap:14px}button{display:flex;align-items:center;gap:7px;border:1px solid #c9d6d9;background:white;padding:6px 11px;color:var(--ink);font:inherit;cursor:pointer;border-radius:5px}button:hover,button:focus-visible{background:var(--pale)}
+h1{font-size:clamp(29px,4.5vw,44px);letter-spacing:-.035em;line-height:1.25;margin:23px 0 10px}
+.lead{font-size:18px;max-width:49em;text-wrap:pretty}
+.route{display:flex;align-items:center;flex-wrap:wrap;gap:5px 13px;margin:16px 0 24px;font-size:14px}
+.route b{font:600 15px/1.5 system-ui,sans-serif;color:var(--ink)}.route i{font-style:normal;font-size:20px;color:var(--teal)}
+.route small{font-size:inherit;color:#526876;border-left:1px solid #c8d6da;padding-left:14px}
+h2{font-size:22px;line-height:1.45;letter-spacing:-.01em}
+.example{background:#142f3f;color:#e6eff2;padding:20px 25px;border-radius:10px;break-inside:avoid}
+.example h2,.example strong{color:white}.example h2{font-size:18px}
+.example .head span{font-size:12px;letter-spacing:.1em;color:#9adfd0}
+.flow{display:flex;align-items:center;gap:8px;margin:15px 0;font-size:15px;line-height:1.4}
+.flow b{flex:1;text-align:center;padding:10px 5px;background:#254554;border-radius:5px;font-weight:500}
+.flow .bad{background:#563f36;color:#ffddbf}.flow .good{background:#13544f;color:#bef8e5}
+.flow i{font-style:normal;color:#97adba}
+.example p{font-size:15px;color:#d2e1e7}
+section{margin-top:26px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:14px}
+article{display:flex;flex-direction:column;background:var(--pale);--ac:var(--teal);padding:21px 24px 19px;border-top:4px solid var(--ac);border-radius:3px 3px 9px 9px;break-inside:avoid}
+article+article{display:flex;flex-direction:column;background:var(--lav);--ac:var(--blue)}
+article .head{color:var(--ac);font-size:13px;font-weight:600}
+h3{font-size:23px;color:var(--ac)}
+article>p{margin:6px 0 14px;font-size:16px;color:var(--ink);font-weight:600}
+ol{flex:1;list-style:none;padding:0;counter-reset:step}
+li{position:relative;padding-left:29px;counter-increment:step;font-size:15px;margin:11px 0;line-height:1.63}
+li:before{content:counter(step,decimal-leading-zero);position:absolute;left:0;top:3px;color:var(--ac);font:bold 13px/1.5 ui-monospace,monospace}
+.result{border-top:1px solid #14314226;padding-top:13px;margin-top:16px;font-size:14px}
+.result b{color:var(--ac);margin-right:9px}
+.note{font-size:15px;margin-top:14px;border-left:3px solid #67aa9f;padding-left:13px}
+dl{margin-top:12px;border-top:1px solid var(--line)}
+dl>div{display:grid;grid-template-columns:17% 46% 37%;align-items:baseline;gap:0;border-bottom:1px solid var(--line);padding:12px 0;font-size:15px}
+dt{font-weight:700}dd{padding-right:14px}dd:last-child{color:#4b6470;padding-right:0}
+.foot{margin-top:21px;font-size:13px;color:#536a74;gap:15px}
+@media(max-width:840px){main{margin:0;padding:26px 23px}.flow{font-size:14px}.two{gap:12px}article{padding:17px}}
+@media(max-width:700px){.two{grid-template-columns:1fr}.meta span{font-size:0;gap:0}button{font-size:12px}.route small{padding:0;border:0;width:100%}.lead{font-size:16px}.example{padding:17px}.flow{display:grid;grid-template-columns:1fr 17px 1fr;gap:6px}.flow i:nth-child(4){grid-column:1/-1;text-align:center;line-height:1;transform:rotate(90deg)}.flow b{font-size:13px}.example .head{display:block}.example p{font-size:14px}dl>div{display:block}dt{color:var(--teal)}dd{padding:0;margin-top:3px}dd:last-child{font-size:14px}.foot{display:block}.foot span{display:block}h2{font-size:20px}.route b{font-size:14px}.route{gap:4px 7px}}
+@page{size:A4;margin:10mm 12mm}
+@media print{
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{background:white;font-size:10pt;line-height:1.5}main{padding:0;margin:0;box-shadow:none;max-width:none}
+button{display:none}.meta{padding-bottom:9px;font-size:9pt}h1{font-size:26pt;margin:16px 0 6px}.lead{font-size:11pt}.route{gap:7px;margin:9px 0 14px;font-size:9pt}.route b{font-size:10pt}.route small{padding-left:8px}
+.example{padding:13px 18px}.example h2{font-size:12pt}.flow{margin:10px 0;font-size:9.5pt;gap:5px}.flow b{padding:7px 3px}.example p{font-size:9.5pt}
+section{margin-top:16px}h2{font-size:14pt}.two{gap:12px;margin-top:10px}article{padding:12px 15px}h3{font-size:14pt}article .head{font-size:9pt}article>p{font-size:10pt;margin:4px 0 8px}
+li{font-size:9.5pt;line-height:1.5;margin:7px 0;padding-left:23px}li:before{font-size:8pt}.result{font-size:9pt;margin-top:9px;padding-top:8px}.note{font-size:9.5pt;margin-top:10px}dl{margin-top:8px}dl>div{font-size:9.5pt;padding:9px 0;grid-template-columns:14% 45% 41%}.foot{margin-top:14px;font-size:8.5pt}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="meta"><div class="brand"><svg width="33" height="22" viewBox="0 0 33 22" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M4 17H9C15 17 15 5 21 5H29M9 17H29"/><g fill="currentColor"><circle cx="4" cy="17" r="3.4"/><circle cx="29" cy="5" r="3.4"/><circle cx="29" cy="17" r="3.4"/></g></svg>主动服务 Agent · 数据设计</div>
+<span>方向与需求讨论稿<button type="button" onclick="window.print()"><svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 7V2h10v5M5 15H2V7h16v8h-3M5 12h10v6H5z"/></svg>打印 / 存为 PDF</button></span></div>
+<h1>Agent 轨迹质量筛选方案</h1>
+<p class="lead"><strong>建议先选一类错误做对照。</strong> 用盲审确认错误示范是否减少，再看学生在独立任务上是否少犯同类错误。验证有效后，逐步扩展到多种训练任务。</p>
+<div class="route"><b>DeepSeek V4 现网轨迹</b><i>→</i><b>Qwen3.8 27B</b><small>近期验证 SFT，后续扩展至 OPD 和 RL</small></div>
+</header>
+<div class="example">
+<div class="head"><h2>同一条轨迹，哪些步骤值得学？</h2><span>示意案例</span></div>
+<div class="flow"><b>工具拒绝非法参数</b><i>→</i><b class="bad">原样重试又失败</b><i>→</i><b class="good">修改参数后成功</b><i>→</i><b>生成正确推荐</b></div>
+<p><strong>只学最终回答</strong>时，可以保留有依据的推荐。<strong>同时学习工具动作</strong>时，要避免模仿无效重试，并尽量保留正确的纠错动作。能否分开处理，取决于训练侧的监督范围。</p>
+</div>
+<section>
+<h2>两版方案如何衔接</h2>
+<div class="two">
+<article>
+<div class="head"><h3>简易版</h3>建议先试 · 离线筛选</div>
+<p>换掉错误示范，学生会少犯同类错误吗？</p>
+<ol>
+<li><strong>确认学习范围。</strong> 从现有合规样本中抽查真实训练批次，确认哪些回答、思考和动作参与训练。</li>
+<li><strong>只选一条规则。</strong> 只学终态时查推荐与工具证据的矛盾。若也学动作，优先查工具明确拒绝参数后仍原样重试的情况。</li>
+<li><strong>人工复核后替换。</strong> 混合盲审命中与未命中样本。只替换确认有误的示范，保留合理恢复案例。</li>
+</ol>
+<div class="result"><b>交付</b>原版与筛选版名单、替换理由、盲审对照结果。</div>
+</article>
+<article>
+<div class="head"><h3>完整版</h3>逐步扩展 · 持续迭代</div>
+<p>不同训练任务各需要什么数据？</p>
+<ol>
+<li><strong>逐步核验证据。</strong> 用规则扫描全量数据，再对疑点做语义评审，核对目标、事实、约束与交接。用人工标注校准评审器。</li>
+<li><strong>按用途选数据。</strong> SFT 选可模仿的示范，OPD 选学生采样和教师反馈所需的状态，RL 选可执行、可判分的任务。</li>
+<li><strong>按反馈调整。</strong> 将训练版本与独立评测关联，定位能力缺口，调整规则或样本配比，再用相同标准比较。</li>
+</ol>
+<div class="result"><b>交付</b>可追溯的质量标签、分用途数据集和版本对照。</div>
+</article>
+</div>
+<p class="note"><strong>共同边界</strong>　每条 SFT 样本保留 stop 请求中可见的全部历史。stop 表示本次生成结束，任务是否成功仍需核验。缺证据的判断标为未知，原始数据和冻结评测集保持不变。</p>
+</section>
+<section>
+<h2>本次讨论需要确认的四项决定</h2>
+<dl>
+<div><dt>训练范围</dt><dd>仅监督终态，还是也监督动作和思考？</dd><dd>训练侧核对样例与实际 loss mask。</dd></div>
+<div><dt>筛选重点</dt><dd>先查事实矛盾，还是无效重试？</dd><dd>业务与数据侧选一项，约定正反例。</dd></div>
+<div><dt>试点资源</dt><dd>谁负责盲审？能否安排两组训练？</dd><dd>数据侧按相同场景配比准备两组样本。</dd></div>
+<div><dt>验收依据</dt><dd>同等预算下，独立任务上同类错误能否减少？</dd><dd>评测侧约定主指标和其他能力的退化上限。</dd></div>
+</dl>
+</section>
+<footer class="foot"><span>数据侧负责筛选与版本管理，训练及评测侧负责运行与效果验证。</span><span>讨论稿 · 尚未验证训练收益</span></footer>
+</main>
+</body>
+</html>

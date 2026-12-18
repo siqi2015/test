@@ -1,5 +1,9 @@
 # 完整执行 trace 的筛选与 SFT 数据构建：研究与实现参考
 
+> 2026-12-18 接续。§9 复核当前场景的证据边界。§1–8 按当时假设保留，历史优先级已更新。
+
+### 历史背景
+
 更新：2026-11-09；广泛检索截止 2026-11-06，本次定向复核 FWS 与 SmartAD 的方法条件。按用户要求，暂时放下此前推荐业务的限制，假设已有 OpenClaw 类 Agent 的任务执行 trace，研究怎样选出更有训练价值的数据。本专题不表示已取得新的业务 trace，也不改变此前分工。沿用仓库 research skill：区分论文报告、代码阅读、设计建议与实际实验。已核验论文、官方项目和部分源文件，未安装项目或复现训练。
 
 11 月 6 日推进：用户随后明确手头有强教师模型的 harness trace，包含实际输入、thinking、工具调用和返回，要求下一工作周交付给 Qwen 27B 的 SFT 同事；最终质量评估尚未运行，环境未搭好，当前先跑通 demo。具体取舍见 [首版交付方案](teacher-trace-to-qwen-sft-plan.md)。下文的成功筛选、学生适配与质量对照为完整研究路径，不作为本次格式转换 demo 的前置条件；本助手尚未读取该批原始数据。
@@ -233,3 +237,30 @@ loss mask 只控制直接监督目标；被屏蔽内容仍影响后续上下文�
 | NVIDIA-NeMo/Nemotron | skills/nemotron-ultra/paper/sft.md | `863996cc31233bf4c63eab7f0adcc5d0083aadd3`；官方配方说明，不是本轮执行记录 |
 
 SWE-Prime 和 SRFT 本轮仅确认论文／官方文章，未确认官方代码；不能从同名数据集或第三方列表推定代码已开源。UltraData 只核验数据卡，PIPE 核验论文条目，长时程选择论文仅核验摘要。检索亦发现 2026-11 的 Dependency-Aware Trajectory Refinement，但未完成代码与实验细节核验，暂不纳入核心推荐。
+
+## 9. 现网推荐任务的证据复核（2026-12-18）
+
+本轮按方法条件复查公开论文的相关段落和官方实现，未运行项目。第 6 节“成功池”对照只适用于另有结果验证的数据。当前比较见[交付方案 §9](teacher-trace-to-qwen-sft-plan.md)，检查项见[评估设计 §14](evaluation-design.md)。下表右栏是迁移假设。
+
+| 问题 | 原始依据及限制 | 本项目选择 |
+| --- | --- | --- |
+| 纯结构特征能直接过滤吗 | [TQS 论文及限制](https://arxiv.org/pdf/2610.13152v1)在单教师编码成功池、有限长度、每条件一次训练中比较。[评分实现说明](https://github.com/DuHeng0128/TQS/blob/main/docs/data-and-scoring.md)不把 outcome 放进公式，缺项重归一 | 区分“计算不需要 outcome”和“证明有效的数据已按 outcome 选择”。不删掉编码特征后直接重分权重。先测重复、错误和恢复对人审的增量预测力 |
+| 工具任务有直接依据吗 | [ClawTrack §3.5、表 5](https://arxiv.org/pdf/2607.28037v1)逐轮查目标、效率、信息利用和验证，训练保留条件包括来源 oracle 正确；[SWE-Prime](https://arxiv.org/pdf/2608.27449v1)部分范围评价要参考补丁 | 借逐轮锚点，单列推荐内容与过程。任务未知结果时不能套成功阈值，不能把论文增益当成本项目预期 |
+| 如何定位错误 | [TRAIL](https://arxiv.org/pdf/2505.08638v3)用人工标注的长轨迹测错误类别与位置。[Trace-Aligned Diagnostics](https://arxiv.org/pdf/2612.05659v1)在 TRAIL 上按轨迹切分，用局部文本及数值特征做轻量分类 | 比较局部证据检索加检查与整窗 judge。标签积累后可将线性分类作为低成本提名器。位置命中、类型命中、因果证明分开 |
+| 如何设计并验证裁判 | [RLCF](https://arxiv.org/pdf/2507.18624v2)从指令提清单，[RaR](https://arxiv.org/pdf/2507.17746v2)在医学与科学任务比较实例级 rubric 聚合。[RuVerBench](https://arxiv.org/pdf/2606.29920v2)在研究与编码任务观察到提示、批量及投票的权衡。[AgentRewardBench](https://arxiv.org/pdf/2504.08942v2)以专家核对 Web 成功、副作用和重复 | 分开测清单覆盖、证据提取和单项判断。只对争议项追加复评。人工审核漏掉的必查项，避免只评生成出来的项目。未校准不直连奖励 |
+| 路径是否必须完全一致 | [Google ADK](https://github.com/google/adk-python/blob/main/src/google/adk/evaluation/trajectory_evaluator.py)提供 EXACT、IN_ORDER、ANY_ORDER；[AgentEvals](https://github.com/langchain-ai/agentevals/blob/main/python/agentevals/trajectory/match.py)支持严格、无序、子集和超集匹配及参数规则 | 对有明确路径依据的局部约束用匹配，如先生成再引用。不可把唯一历史路径当全部正确解 |
+| 有坏步是否整条丢弃 | [SRFT 方法](https://arxiv.org/pdf/2605.10674v1)对未解决轨迹中的 harmful 步停损失，保留 unnecessary。它依赖 critic 的判断。[ms-swift 源码](https://github.com/modelscope/ms-swift/blob/main/swift/loss_scale/base.py)按 get_last_user_round 决定 last_round，并读取响应的 loss 与 loss_scale | 先标索引再验收实际消费。上游支持某种配置不能证明部署版本和模板能逐调用屏蔽。无直接损失仍影响上下文 |
+| 学生适配何时有意义 | [SmartAD §3](https://aclanthology.org/2026.findings-acl.1349.pdf)需要同输入多个正确候选。[FWS](https://arxiv.org/pdf/2610.02140v1)及[数学采样](https://github.com/aakaran/finetuning-with-sampling/blob/main/boost_math.py)以专家信息提议，按原问题下学生概率提升接受，详见 §2.1 | 同 fp 重试未必同状态。当前先诊断动作与终态 NLL。固定观察的终态重写须重新核实，改变动作需新反馈 |
+| 选难度、目标分布还是影响力 | [IFD](https://arxiv.org/pdf/2308.12032v5)与[Superfiltering](https://arxiv.org/pdf/2402.00530v2)研究条件难度及小模型代理。[DSIR](https://arxiv.org/pdf/2302.03169v3)在降维特征空间匹配目标语料。[LESS](https://arxiv.org/pdf/2402.04333v3)依赖验证目标及梯度特征 | 先以可解释配额基线比较分布匹配。遮掉工具上下文可能让动作失去意义，IFD 需要局部验证。小模型排序先核验跨学生一致性。仅在有代表性开发集和训练协作后考虑梯度归因，不用冻结测试集选材 |
+| 教师文本够做 OPD 吗 | [GKD](https://arxiv.org/pdf/2306.13649v3)及[TRL 实现](https://github.com/huggingface/trl/blob/main/trl/experimental/gkd/gkd_trainer.py)在 on-policy 路径使用学生采样及教师分布。[verl Agent Loop](https://github.com/verl-project/verl/blob/main/verl/experimental/agent_loop/agent_loop.py)的 response_mask 区分生成与工具响应 | 交付状态和允许反馈位置，检查 token 对齐。生成来源 mask 不代表步骤质量。只有静态教师答案时只能验证离线模仿路径 |
+| 如何按反馈迭代 | [MetaCurate](https://arxiv.org/pdf/2610.23134v1)与[作者项目](https://github.com/furiosa-ai/MetaCurate)用成对评审演化规则。 [TopoCurate](https://arxiv.org/pdf/2603.01714v2)需同题多次 rollout，注意编号为 2603.01714。[ProVer](https://arxiv.org/pdf/2609.36178v1)用可疑段前后的续跑成功率验证。[FADE](https://arxiv.org/pdf/2611.03625v2)建模在线可验证奖励下的能力与难度 | 近期从人工分歧提候选规则，通过独立验收后再提新版。未来有同状态多尝试、可续跑和可信结果才评拓扑与关键段。开放连续评分未必符合二元成败模型 |
+
+本轮核对官方 main 文件的 SHA-256 前 16 位，依次为 TQS 评分说明 2e7f980322569c96、ADK fc0fe3adc0ea20b3、AgentEvals 0ce53981d4e32256、ms-swift 46fb2959d1699850、FWS 0ba4a627d0445e86、TRL 45d4f62f65924dac、verl 63be6c85fbf4155c、MetaCurate README 40fbf3ca0fc864a2。均为本次读取内容，未核对业务部署版本。
+
+### 9.1 跨模型渲染核验（2026-12-18）
+
+用户确认现网 DeepSeek V4，目标 Qwen3.8 27B。已查 [DeepSeek V4 官方说明](https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro#model-summary)所列不同变体与推理模式，不由系列推断实际来源档位。查 [Qwen3.8-27B 模型卡](https://huggingface.co/Qwen/Qwen3.8-27B)和[固定版本模板](https://huggingface.co/Qwen/Qwen3.8-27B/blob/37561816e66b5b9153b1b64c10968c18c1e6f4a0/chat_template.jinja#L106)，模板 SHA-256 前 16 位 af16f654968d47d0。只读源码，未运行目标训练器。
+
+1. assistant 的 generation 区间包含思考渲染、正文、工具调用与结束标记。关闭 preserve_thinking 后仍可能保留最后一个真实 user 之后的思考。不能据此开关判断哪些 token 计算损失。
+2. 模板按映射遍历 tool_call.arguments，返回按消息顺序渲染为 tool_response 块，未显式渲染调用 ID。若上游返回顺序与声明不一致且正文不能区分对象，可能损失原本可通过 ID 恢复的对应关系。需在实际消费路径检查有无预处理和重排。保留原始事实，不能按推测修改时序。
+3. 原生模型窗口不能替代训练器实际长度限制。首轮优先做跨模板对拍与按监督范围分流，具体对照见[交付方案 §10](teacher-trace-to-qwen-sft-plan.md)。
