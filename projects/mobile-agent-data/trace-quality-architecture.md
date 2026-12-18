@@ -6,6 +6,8 @@
 
 ## 1. 简易版 · 现有 SFT 候选池的三级筛选
 
+从下图继续阅读[实施设计](trace-quality-lite-design.md)，或直接查看[现网统计任务书](trace-quality-data-request.md)。
+
 ```mermaid
 flowchart TD
     A[现有 SFT 合规候选池] --> B[第一层：确定性过程检查]
