@@ -11,7 +11,8 @@
 | 了解治理全貌、安排模块开发 | [数据治理总设计](projects/mobile-agent-data/01-overview/data-governance.md) · [分工与验收](projects/mobile-agent-data/02-design/governance-handoff.md) |
 | 快速了解两版筛选方案 | [架构图与设计思路](projects/mobile-agent-data/01-overview/trace-quality-architecture.md) · [三页 PDF](projects/mobile-agent-data/01-overview/trace-quality-brief.pdf) |
 | 设计和实现简易版 | [筛选流程与案例](projects/mobile-agent-data/02-design/trace-quality-lite-design.md) · [评估标准](projects/mobile-agent-data/02-design/evaluation-design.md#process) |
-| 把统计任务交给负责人 | [现网统计任务书](projects/mobile-agent-data/03-statistics/trace-quality-data-request.md) · [Excel 空表](projects/mobile-agent-data/03-statistics/trace-quality-stats-template.xlsx) |
+| 把现有数据审查交给负责人 | [详细任务书](projects/mobile-agent-data/03-statistics/data-review-requirements.md) · [Agent 指令与 Markdown 报告模板](projects/mobile-agent-data/03-statistics/data-review-prompt.md) |
+| 核对轨迹分布统计 | [指标口径](projects/mobile-agent-data/03-statistics/trace-quality-data-request.md) · [Excel 空表](projects/mobile-agent-data/03-statistics/trace-quality-stats-template.xlsx) |
 | 核对训练数据交付与对照 | [SFT 交付方案](projects/mobile-agent-data/02-design/teacher-trace-to-qwen-sft-plan.md#delivery) · [单规则试点](projects/mobile-agent-data/02-design/teacher-trace-to-qwen-sft-plan.md#pilot) |
 | 查研究出处或回顾旧方案 | [研究依据](projects/mobile-agent-data/04-research/trace-sft-curation-research.md#evidence) · [早期项目背景](projects/mobile-agent-data/05-archive/project-background.md) |
 

@@ -10,7 +10,7 @@
 
 ## 按任务查找
 
-[工程审查报告与原模板](05-archive/engineering-review-2026-12-21.md#template) · [给数据负责人的统计任务书](03-statistics/trace-quality-data-request.md)
+[详细任务书](03-statistics/data-review-requirements.md) · [Agent 指令与 Markdown 报告模板](03-statistics/data-review-prompt.md) · [工程审查归档](05-archive/engineering-review-2026-12-21.md)
 
 | 目录 | 需要解决的问题 | 直接打开 |
 | --- | --- | --- |
@@ -18,19 +18,20 @@
 | [01 总览](01-overview/) | 两版筛选方案怎样衔接，如何向团队介绍 | [简易版架构](01-overview/trace-quality-architecture.md#lite) · [完整版架构](01-overview/trace-quality-architecture.md#full) · [PDF 图解](01-overview/trace-quality-brief.pdf) · [离线 HTML](01-overview/trace-quality-brief.html) |
 | [02 技术设计](02-design/) | 从可见轨迹怎样选出训练样本 | [简易版实施设计](02-design/trace-quality-lite-design.md) · [过程评估](02-design/evaluation-design.md#process) · [长短轨迹适配](02-design/evaluation-design.md#routing) |
 | [02 技术设计](02-design/) | stop 如何成样、怎样对齐 mask 和验证筛选收益 | [交付方案 §9](02-design/teacher-trace-to-qwen-sft-plan.md#delivery) · [最小对照 §10](02-design/teacher-trace-to-qwen-sft-plan.md#pilot) |
+| [03 统计交接](03-statistics/) | 现有数据如何核验，需返回什么 | [详细任务书](03-statistics/data-review-requirements.md) · [Agent 指令与 Markdown 报告模板](03-statistics/data-review-prompt.md) |
 | [03 统计交接](03-statistics/) | 统计负责人要算什么、怎么交 | [统计任务书](03-statistics/trace-quality-data-request.md) · [空白 Excel 模板](03-statistics/trace-quality-stats-template.xlsx) · [复核与验收](03-statistics/trace-quality-data-request.md#p2) |
 | [04 研究依据](04-research/) | 哪些结论适用于本项目，哪些仍需验证 | [论文与实现参考](04-research/trace-sft-curation-research.md) · [现网适用性复核](04-research/trace-sft-curation-research.md#evidence) |
 | [05 历史资料](05-archive/) | 工程实际跑通了什么、证据边界在哪里 | [工程审查归档](05-archive/engineering-review-2026-12-21.md) · [复审模板](05-archive/engineering-review-2026-12-21.md#template) |
 | [05 历史资料](05-archive/) | 早期记忆评测、推荐数据与方案如何演变 | [原项目说明 §1–8](05-archive/project-background.md) · [入门流程与技术比较](05-archive/architecture-and-technical-options.md) · [11 月 5 日讨论稿](05-archive/discussion-brief-2026-11-05.md) |
 
-**交接提示**　工程线无需重复提交完整报告。请按交接说明 §1.4 补充同版字段、候选覆盖、媒体关联、清单范围及消费证据。原始轨迹、填写后的工作簿和敏感汇总仅在获准的内网环境流转。
+**交接提示**　将详细任务书与 Agent 指令一起交给数据负责人。首批优先回收版本、字段、候选可用性和结构分布，资产及训练回执可并行。请负责人审核后共享一份脱敏的 `data-reality-review.md`。原始轨迹、填写后的工作簿和敏感证据仅在获准内网流转。
 
 <a name="questions"></a>
 
 ## 9. 后续逐步核验的问题
 
 1. **目标能力与行为样例**。阶段目标已从结构 demo 转为实际筛选与数据集收益。需确认场景的必做、可选与静默标准，以及逐项评审锚点。
-2. **现有数据**。已看到脱敏请求快照与交付报告。当前候选池报告首句键唯一，其他来源有重跑。跨帧身份、历史覆盖与真实家族映射待核，不能由首句或行序推断。已提供统计任务书和空表。待核对源请求、排除与入选、交付及实际消费各自的覆盖与关联。单档 train 的决策轮数与调用数分布仅描述该档。
+2. **现有数据**。已看到脱敏请求快照与交付报告。当前候选池报告首句键唯一，其他来源有重跑。跨帧身份、历史覆盖与真实家族映射待核，不能由首句或行序推断。已提供统计任务书和空表。待核对源请求、排除与入选、交付及实际消费各自的覆盖与关联。单档 train 的决策轮数与调用数分布仅描述该档。已准备 D1–D6 数据审查任务及报告模板，待收回实查结论。
 3. **结果与环境**。材料报告协作方有执行和判分能力。尚未核实可恢复状态、独立结果、业务分项重算、人工参考与平台内裁判预算。先做可见过程和推荐产物评估。
 4. **下游接口**。成样与训练侧选 mask 已明确。已明确 DeepSeek V4 来源及 Qwen3.8 27B 目标。具体修订、实际模板、thinking 损失、长度丢弃、按位置控制、教师反馈及 episode 关联仍需回执。首轮用统计表 04 区分配置与实际监督，作为选择终态或重试检查的依据。
 5. **运行条件**。按 CLI 与文件契约、只读快照、独立审计、人工发布设计。现有交付脚本成果与统一流水线分期状态分开记录。新版本候选先影子比较，不改封板。私有工作区不随 Git 迁移。
@@ -81,6 +82,7 @@
 | 2026-12-21，现状审查 | 用户确定工程实现与现有数据两部分审查 | 单档训练统计保留，补充源请求、排除、资产与消费视角。按实际交付和典型样本关联两条线 | 先复用同口径证据，专项错误统计和盲审后移，尚未收到平台最新回执 |
 | 2026-12-21，工程审查交接 | 用户希望交给能访问工程的 Agent 执行 | 将工程线的材料清单整理为可独立转交的任务说明和单份 Markdown 报告模板 | 只读审查，区分实际交付与静态推断，未收到工程报告 |
 | 2026-12-21，工程侧反馈 | 用户提供工程审查报告，要求分析设计重点并合并归档 | 从通用模块规划转向先对照正式交付，复用 dsp 机制并核对候选事实、图片与页面关联。保留完整任务模板，按报告证据归档 | 工程线已有首轮结论。原文含内部统计与指纹，仅存私有合订本。平台现状与训练消费未复核 |
+| 2026-12-21，数据审查交接 | 用户要求工程归档推送后单独更新数据审查要求和 Agent 指令 | 在原分布统计基础上增加版本、实际字段、未入选候选、媒体及消费核验。区分源数据、单档 train 和同档父子配对 | 新任务书独立交接，原统计表继续复用。尚未收到数据审查报告 |
 
 </details>
 
