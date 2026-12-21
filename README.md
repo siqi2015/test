@@ -4,7 +4,7 @@
 
 ## 手机主动服务 Agent
 
-已收到[工程审查报告](projects/mobile-agent-data/05-archive/engineering-review-2026-12-21.md)。当前优先核对同版交付与资产关系，验证真实候选和选样配方的可复用性。见[设计调整](projects/mobile-agent-data/01-overview/data-governance.md#review-decisions)与[数据侧补证清单](projects/mobile-agent-data/02-design/governance-handoff.md#follow-up)。
+[工程审查](projects/mobile-agent-data/05-archive/engineering-review-2026-12-21.md)与数据审查均已收到。下一步评审[候选复用和训练消费设计](projects/mobile-agent-data/01-overview/data-governance.md#data-decisions)，按[补证清单](projects/mobile-agent-data/02-design/governance-handoff.md#follow-up)核验关键缺口。
 
 | 我想做什么 | 从这里开始 |
 | --- | --- |
