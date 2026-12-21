@@ -4,13 +4,16 @@
 
 我们负责 SFT、OPD 和 RL 的数据研究与交付。现网轨迹来自 DeepSeek V4，当前 SFT 和 OPD 目标为 Qwen3.8 27B。训练基础设施和训练算法由训练团队负责。
 
-**当前进度**　简易版处于方案设计阶段。先用单档 train 清单完成 [P0 分布统计](03-statistics/trace-quality-data-request.md#p0)，并核对[实际监督位置](03-statistics/trace-quality-data-request.md#p1)。根据两项回执选择一条规则做复核和替换对照。尚未完成现网筛选或训练验证。
+**当前进度**　已接手[数据侧治理框架设计](01-overview/data-governance.md)，准备[按模块核实实现与分派任务](02-design/governance-handoff.md)。先核对既有脚本和实际版本，在只读基线上验证资产关系，再分开验证分析 Agent 与策略 Agent。尚未核实平台最新代码或完成实包对拍。
+
+**质量筛选子任务**　简易版处于方案设计阶段。先用单档 train 清单完成 [P0 分布统计](03-statistics/trace-quality-data-request.md#p0)，并核对[实际监督位置](03-statistics/trace-quality-data-request.md#p1)。根据两项回执选择一条规则做复核和替换对照。尚未完成现网筛选或训练验证。
 
 ## 按任务查找
 
 | 目录 | 需要解决的问题 | 直接打开 |
 | --- | --- | --- |
-| [01 总览](01-overview/) | 两版方案怎样衔接，如何向团队介绍 | [简易版架构](01-overview/trace-quality-architecture.md#lite) · [完整版架构](01-overview/trace-quality-architecture.md#full) · [PDF 图解](01-overview/trace-quality-brief.pdf) · [离线 HTML](01-overview/trace-quality-brief.html) |
+| [01 总览](01-overview/) | 数据侧治理、资产、Agent 与训练闭环怎样衔接 | [治理总设计](01-overview/data-governance.md) · [交接回执与模块验收](02-design/governance-handoff.md) |
+| [01 总览](01-overview/) | 两版筛选方案怎样衔接，如何向团队介绍 | [简易版架构](01-overview/trace-quality-architecture.md#lite) · [完整版架构](01-overview/trace-quality-architecture.md#full) · [PDF 图解](01-overview/trace-quality-brief.pdf) · [离线 HTML](01-overview/trace-quality-brief.html) |
 | [02 技术设计](02-design/) | 从可见轨迹怎样选出训练样本 | [简易版实施设计](02-design/trace-quality-lite-design.md) · [过程评估](02-design/evaluation-design.md#process) · [长短轨迹适配](02-design/evaluation-design.md#routing) |
 | [02 技术设计](02-design/) | stop 如何成样、怎样对齐 mask 和验证筛选收益 | [交付方案 §9](02-design/teacher-trace-to-qwen-sft-plan.md#delivery) · [最小对照 §10](02-design/teacher-trace-to-qwen-sft-plan.md#pilot) |
 | [03 统计交接](03-statistics/) | 统计负责人要算什么、怎么交 | [统计任务书](03-statistics/trace-quality-data-request.md) · [空白 Excel 模板](03-statistics/trace-quality-stats-template.xlsx) · [复核与验收](03-statistics/trace-quality-data-request.md#p2) |
@@ -28,12 +31,15 @@
 3. **结果与环境**。材料报告协作方有执行和判分能力。尚未核实可恢复状态、独立结果、业务分项重算、人工参考与平台内裁判预算。先做可见过程和推荐产物评估。
 4. **下游接口**。成样与训练侧选 mask 已明确。已明确 DeepSeek V4 来源及 Qwen3.8 27B 目标。具体修订、实际模板、thinking 损失、长度丢弃、按位置控制、教师反馈及 episode 关联仍需回执。首轮用统计表 04 区分配置与实际监督，作为选择终态或重试检查的依据。
 5. **运行条件**。按 CLI 与文件契约、只读快照、独立审计、人工发布设计。现有交付脚本成果与统一流水线分期状态分开记录。新版本候选先影子比较，不改封板。私有工作区不随 Git 迁移。
+6. **治理实现**。需确认源码正本与运行副本修订、已接入的命令和单元、正式契约及同版对拍基线。历史材料中的引擎验证不能代表现网进度。
+7. **图片与 HTML**。确认各来源能保存的版本、模型可见性、临时资产过期点和权限。先核对引用与内容，后定训练视图。
+8. **Agent 权限与反馈**。需确认平台内分析器的授权视图、可试算的配方参数、预算、回传事件及审批角色。
 
 <a name="history"></a>
 
 ## 10. 当前状态、历史与维护
 
-最近一次整理只调整文档结构。此前材料报告的交付结果尚未在本仓复算。项目目录和文件名已分层，原文件名保留，可按文件名查找或打开[整理前的固定快照](https://github.com/siqi2015/test/tree/46b0724d80f88f3f75ad2b01bd671aec3c41e2c7/projects/mobile-agent-data)。
+本轮接续治理设计，分工为按职责提出的建议，未实际派发或部署。此前材料报告的交付结果尚未在本仓复算。项目目录和文件名已分层，原文件名保留，可按文件名查找或打开[整理前的固定快照](https://github.com/siqi2015/test/tree/46b0724d80f88f3f75ad2b01bd671aec3c41e2c7/projects/mobile-agent-data)。
 
 <details>
 <summary>展开完整讨论记录，按时间查看依据、方案变更和未决事项</summary>
@@ -68,6 +74,7 @@
 | 2026-12-18，简易版场景适配 | 用户提出长短差异和原文不可共享，复核脱敏快照与分阶段评审研究 | 保留三级流程，区分任务要求、决策阶段和证据跨度。以平台内汇总和盲审校准 | 首条规则、分层收益和阈值未定，无须外传现网原文 |
 | 2026-12-18，简易版实施与统计交接 | 用户要求保存核心设计并向负责人提供详细口径 | 将原三级框架展开为输入输出、复核、分流与对照。将简短统计清单细分为清单汇总、消费与过程核验、盲审，附空白模板 | P0 可先独立提交。尚未取得统计回执、运行筛选或确定阈值 |
 | 2026-12-21，项目目录整理 | 用户反馈扁平目录难以查找 | 仓库首页改为任务导航，按用途分成五个目录。原项目说明第 1–8 节移入历史资料，保留第 9、10 节的编号与记录 | 文件路径更新，提供旧版快照。技术方案、统计口径和分工不变 |
+| 2026-12-21，治理框架接续 | 用户确认新增关联资产治理和两类 Agent 能力，复核目标、架构、接口与历史落地报告 | 从单独推进筛选扩展到全链路设计。保留只读快照、确定性选池与审批发布，补充资产版本和引用、受控分析、策略提案及验收分工 | 原筛选与统计继续。待核对源码、资产与实际回流，未上线 |
 
 </details>
 
