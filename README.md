@@ -1,10 +1,44 @@
-# Agent 算法预研工作规范
+# Agent 数据研究
 
-用于 agent 相关研究中的问题探索、方案讨论、架构设计、算法实验、功能实现、测试排障和阶段总结。
+工作分支 `research/mobile-agent-data` · [项目导航与进度](projects/mobile-agent-data/README.md) · [待确认问题](projects/mobile-agent-data/README.md#questions) · [讨论记录](projects/mobile-agent-data/README.md#history)
+
+## 手机主动服务 Agent
+
+当前工作是从现网教师轨迹中筛选适合学生学习的示范。首轮先统计轨迹分布、核对训练监督范围，再选择一类可验证的错误做对照。
+
+| 我想做什么 | 从这里开始 |
+| --- | --- |
+| 快速了解两版方案 | [架构图与设计思路](projects/mobile-agent-data/01-overview/trace-quality-architecture.md) · [三页 PDF](projects/mobile-agent-data/01-overview/trace-quality-brief.pdf) |
+| 设计和实现简易版 | [筛选流程与案例](projects/mobile-agent-data/02-design/trace-quality-lite-design.md) · [评估标准](projects/mobile-agent-data/02-design/evaluation-design.md#process) |
+| 把统计任务交给负责人 | [现网统计任务书](projects/mobile-agent-data/03-statistics/trace-quality-data-request.md) · [Excel 空表](projects/mobile-agent-data/03-statistics/trace-quality-stats-template.xlsx) |
+| 核对训练数据交付与对照 | [SFT 交付方案](projects/mobile-agent-data/02-design/teacher-trace-to-qwen-sft-plan.md#delivery) · [单规则试点](projects/mobile-agent-data/02-design/teacher-trace-to-qwen-sft-plan.md#pilot) |
+| 查研究出处或回顾旧方案 | [研究依据](projects/mobile-agent-data/04-research/trace-sft-curation-research.md#evidence) · [早期项目背景](projects/mobile-agent-data/05-archive/project-background.md) |
+
+## 仓库结构
+
+```text
+projects/mobile-agent-data/     项目入口、当前进展、待确认问题和讨论记录
+├── 01-overview/                架构图与汇报材料
+├── 02-design/                  实施、评估与训练数据交付
+├── 03-statistics/              统计任务书与空白模板
+├── 04-research/                论文、官方实现与适用边界
+└── 05-archive/                 早期方案与会议材料
+skills/agent-research-workflow/ 通用研究规范、参考和示例
+AGENTS.md                       本分支协作约定
+```
+
+公开仓库只放可公开的方案、规范和空白模板。原始数据、填写后的统计表和运行日志保留在获准的私有环境。旧路径可在[整理前的快照](https://github.com/siqi2015/test/tree/46b0724d80f88f3f75ad2b01bd671aec3c41e2c7/projects/mobile-agent-data)中查找。
+
+## 研究与协作
+
+[项目工作约定](AGENTS.md) · [研究工作规范](skills/agent-research-workflow/SKILL.md) · [使用说明](skills/agent-research-workflow/README.md)
+
+<details>
+<summary>展开研究规范的阅读顺序和使用原则</summary>
 
 当前为 **v0.1 草稿**，已完成文档检查，尚未在真实任务或具体工具中验证。
 
-## 阅读顺序
+### 阅读顺序
 
 1. [主规则](skills/agent-research-workflow/SKILL.md)：研究与协作的通用要求。
 2. [按任务选择工作方式](skills/agent-research-workflow/references/workflows.md)：探索、设计、实验、实现、检查及阶段整理。
@@ -13,7 +47,7 @@
 5. [模型路由案例](skills/agent-research-workflow/examples/model-routing.md)：示范如何应用规范；案例条件不是通用限制。
 6. [使用说明](skills/agent-research-workflow/README.md)：草稿状态与后续适配事项。
 
-## 使用原则
+### 使用原则
 
 - 主动寻找不同可行方向，不把当前模型、成本和环境当作研究边界。
 - 研究数据完整采集优先，保留失败记录和结论变化的依据。
@@ -22,7 +56,4 @@
 
 计划支持多个工具。具体安装位置、加载和触发方式需按工具适配；仅上传本仓库不会自动启用 skill。
 
-## 当前项目
-
-1. [主动服务 agent：记忆使用的数据评测、筛选与合成](projects/mobile-agent-data/README.md)：当前专注数据工作，训练基础设施与算法由其他同事配合。入门步骤和具体例子见项目文档；[评估系统设计](projects/mobile-agent-data/evaluation-design.md)已更新业务评分接入、现有维度复用与证据核验方法（2026-11-04）。项目说明第 9 节维护待确认问题，第 10 节维护当前状态与重要讨论调整。
-2. 本分支的工作入口为 [AGENTS.md](AGENTS.md)，后续工作读取并沿用本仓库的研究 skill，持续更新讨论结论、调整依据与问题状态。
+</details>
