@@ -4,7 +4,7 @@
 
 ## 手机主动服务 Agent
 
-当前阶段为[工程实现与现有数据审查](projects/mobile-agent-data/02-design/governance-handoff.md#review)。从同一次交付核对实际流程、数据覆盖、关联资产与训练消费，再确定治理改造与质量筛选范围。
+已收到[工程审查报告](projects/mobile-agent-data/05-archive/engineering-review-2026-12-21.md)。当前优先核对同版交付与资产关系，验证真实候选和选样配方的可复用性。见[设计调整](projects/mobile-agent-data/01-overview/data-governance.md#review-decisions)与[数据侧补证清单](projects/mobile-agent-data/02-design/governance-handoff.md#follow-up)。
 
 | 我想做什么 | 从这里开始 |
 | --- | --- |
@@ -23,7 +23,7 @@ projects/mobile-agent-data/     项目入口、当前进展、待确认问题和
 ├── 02-design/                  实施、评估与训练数据交付
 ├── 03-statistics/              统计任务书与空白模板
 ├── 04-research/                论文、官方实现与适用边界
-└── 05-archive/                 早期方案与会议材料
+└── 05-archive/                 工程审查、早期方案与会议材料
 skills/agent-research-workflow/ 通用研究规范、参考和示例
 AGENTS.md                       本分支协作约定
 ```
