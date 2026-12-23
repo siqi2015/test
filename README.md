@@ -4,6 +4,8 @@
 
 ## 手机主动服务 Agent
 
+[试用最终输出评测](projects/mobile-agent-data/06-pilot/) · 本地结构检查、已有评分复算和可选内网裁判。仅验证过模拟数据。
+
 [工程审查](projects/mobile-agent-data/05-archive/engineering-review-2026-12-21.md)与数据审查均已收到。下一步评审[候选复用和训练消费设计](projects/mobile-agent-data/01-overview/data-governance.md#data-decisions)，按[补证清单](projects/mobile-agent-data/02-design/governance-handoff.md#follow-up)核验关键缺口。
 
 | 我想做什么 | 从这里开始 |
@@ -24,12 +26,13 @@ projects/mobile-agent-data/     项目入口、当前进展、待确认问题和
 ├── 02-design/                  实施、评估与训练数据交付
 ├── 03-statistics/              统计任务书与空白模板
 ├── 04-research/                论文、官方实现与适用边界
-└── 05-archive/                 工程审查、早期方案与会议材料
+├── 05-archive/                 工程审查、早期方案与会议材料
+└── 06-pilot/                   独立试评脚本、虚构自检和交接说明
 skills/agent-research-workflow/ 通用研究规范、参考和示例
 AGENTS.md                       本分支协作约定
 ```
 
-公开仓库只放可公开的方案、规范和空白模板。原始数据、填写后的统计表和运行日志保留在获准的私有环境。旧路径可在[整理前的快照](https://github.com/siqi2015/test/tree/46b0724d80f88f3f75ad2b01bd671aec3c41e2c7/projects/mobile-agent-data)中查找。
+公开仓库只放可公开的方法、模板、试用工具和虚构案例。原始数据、填写后的统计表和运行日志保留在获准的私有环境。旧路径可在[整理前的快照](https://github.com/siqi2015/test/tree/46b0724d80f88f3f75ad2b01bd671aec3c41e2c7/projects/mobile-agent-data)中查找。
 
 ## 研究与协作
 
