@@ -4,7 +4,7 @@
 
 ## 手机主动服务 Agent
 
-[试用最终输出评测](projects/mobile-agent-data/06-pilot/) · 本地结构检查、已有评分复算和可选内网裁判。仅验证过模拟数据。
+[V12 最终输出评测规范草案](projects/mobile-agent-data/02-design/output-evaluation-v12.md) · 复用 V11 评测脚本，优先补充详情页产物的评测。
 
 [工程审查](projects/mobile-agent-data/05-archive/engineering-review-2026-12-21.md)与数据审查均已收到。下一步评审[候选复用和训练消费设计](projects/mobile-agent-data/01-overview/data-governance.md#data-decisions)，按[补证清单](projects/mobile-agent-data/02-design/governance-handoff.md#follow-up)核验关键缺口。
 
