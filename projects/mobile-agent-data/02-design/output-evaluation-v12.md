@@ -1,6 +1,6 @@
 # V12 最终输出评测规范 · 交付核查试用稿
 
-[项目入口](../README.md) · [评测设计与历史](evaluation-design.md#output-evolution) · [原方案评审](output-evaluation-review.md)
+[项目入口](../README.md) · [业务与评测覆盖矩阵](output-evaluation-coverage.md) · [评测设计与历史](evaluation-design.md#output-evolution) · [原方案评审](output-evaluation-review.md)
 
 2026-12-24 · V12.0 RC1。首版聚焦原分没有说明的交付结果。保留 V11-feed 主评分。内部合订稿、独立主评分提示和计分参考已生成。公开设计只保留增补方法与[可试用的交付检查、虚构样例和合订工具](v12/README.md)。未使用真实平台评分。
 
