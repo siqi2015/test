@@ -1,0 +1,75 @@
+[
+  {
+    "id": "demo-meeting",
+    "raw": "{\"cards\": [{\"type\": \"article\", \"ref\": \"page-r1\"}, {\"type\": \"handoff\", \"chips\": [{\"instruction\": \"写一段周五会议的开场白\"}]}]}",
+    "targets": [
+      {
+        "path": "cards[0]",
+        "kind": "html",
+        "ref": "page-r1",
+        "match": "same",
+        "text_mode": "complete",
+        "detail": "会议安排：周五 10 点开会，周四下班前收集议题。",
+        "ban_network_src": true,
+        "html_complete": true,
+        "html_source": "<p>会议安排：周五 10 点开会，周四下班前收集议题。</p><img src=\"https://example.org/a\">"
+      },
+      {
+        "path": "cards[1].chips[0]",
+        "kind": "handoff",
+        "source_complete": true,
+        "promise": "把周五会议整理成日历提醒",
+        "evidence": "写一段周五会议的开场白",
+        "require_skill": true,
+        "skills": [
+          "写作"
+        ],
+        "allowed": [
+          "日历",
+          "写作"
+        ],
+        "review": {
+          "task": "demo-meeting",
+          "path": "cards[1].chips[0]",
+          "check": "E2",
+          "state": "fail",
+          "reason": "标题承诺日历提醒，交接要求写开场白，交付物改变。"
+        }
+      }
+    ]
+  },
+  {
+    "id": "demo-trip",
+    "raw": "以下是推荐：{\"cards\":[{\"type\":\"external\",\"chips\":[{\"ref\":\"ref-2\"}]}],\"apps\":[{\"status\":\"failure\"}]}",
+    "targets": [
+      {
+        "path": "cards[0].chips[0]",
+        "kind": "external",
+        "ref": "ref-2",
+        "match": "same",
+        "promise": "查看城市博物馆周末开放时间",
+        "evidence": "城市博物馆开放时间表，含周六和周日"
+      },
+      {
+        "path": "apps[0]",
+        "kind": "app",
+        "promise": "创建行程表",
+        "receipt": "failure"
+      }
+    ]
+  },
+  {
+    "id": "demo-gap",
+    "targets": [
+      {
+        "path": "cards[0]",
+        "kind": "html",
+        "ref": "page-r2"
+      },
+      {
+        "path": "cards[1]",
+        "kind": "unresolved"
+      }
+    ]
+  }
+]
