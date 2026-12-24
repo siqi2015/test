@@ -6,7 +6,7 @@
 
 **持续变化的业务与评测**　业务方会持续更新 Agent 的任务、场景和能力，原有最终输出 rubric 已停止维护。数据侧接续[最终输出评测的演进工作](02-design/evaluation-design.md#output-evolution)。Agent B 指有平台数据访问权限、参与工程开发、设计过原治理架构并完成工程与数据审查的协作 Agent。Agent B 已交初稿，见[评审结论与小样本修订建议](02-design/output-evaluation-review.md)。首版保留原评分表，按业务变化补充适用条件和可核查证据。
 
-**当前优先 · V12 评测规范**　已有配套 V11 脚本。先看[V12 增补稿](02-design/output-evaluation-v12.md)及[FEED HTML 判例](02-design/output-evaluation-v12.md#feed-html)。保留原维度、返回结构和计分。两份专项报告已复核。原始输出与评测输入分开核对，先查[混排、空推荐与详情页送评](02-design/output-evaluation-v12.md#batch-review)。已生成[两部分合订本](02-design/output-evaluation-v12.md#handoff)内部稿。见[专项继承核心判据](02-design/output-evaluation-v12.md#inheritance)和[HTML 正文的跨维度判例](02-design/output-evaluation-v12.md#html-reuse)。按[本轮交付边界](02-design/output-evaluation-v12.md#scope-by-delivery)优先评 FEED HTML，委派型轻应用评至交接。参考[交付核查与试用样例](02-design/v12/README.md)，旧平台脚本核查移至接入验证或历史复现。[独立脚本](06-pilot/README.md)保留作离线排查参考，无需并行维护。
+**当前优先 · V12 评测规范**　已有配套 V11 脚本。先看[设计依据、取舍和推进顺序](02-design/evaluation-design.md#v12-rationale)，再看[V12 增补稿](02-design/output-evaluation-v12.md)及[FEED HTML 判例](02-design/output-evaluation-v12.md#feed-html)。保留原维度、返回结构和计分。两份专项报告已复核。原始输出与评测输入分开核对，先查[混排、空推荐与详情页送评](02-design/output-evaluation-v12.md#batch-review)。已生成[两部分合订本](02-design/output-evaluation-v12.md#handoff)内部稿。见[专项继承核心判据](02-design/output-evaluation-v12.md#inheritance)和[HTML 正文的跨维度判例](02-design/output-evaluation-v12.md#html-reuse)。按[本轮交付边界](02-design/output-evaluation-v12.md#scope-by-delivery)优先评 FEED HTML，委派型轻应用评至交接。参考[交付核查与试用样例](02-design/v12/README.md)，旧平台脚本核查移至接入验证或历史复现。[独立脚本](06-pilot/README.md)保留作离线排查参考，无需并行维护。
 
 **当前阶段**　[工程审查](05-archive/engineering-review-2026-12-21.md)和数据审查已完成首轮材料核对，可进入治理设计评审。先保全已有候选证据，核对训练所用版本、划分用途与有效监督，再决定补提哪些事实。见[合并判断](01-overview/data-governance.md#data-decisions)和[分工与补证](02-design/governance-handoff.md#follow-up)。
 
@@ -102,6 +102,7 @@
 | 2026-12-24，核心与专项的关系 | 用户提出以专项继承维度、局部调整评分提示 | 此前并列展示侧重运行分工。规范建议优先复用核心维度，按交付补判例，独有义务和证据另查 | 已记录候选设计和对照例。未更改 RC1 评分或运行试验 |
 | 2026-12-24，HTML 跨维度复用 | 用户询问 C 以外的卡片标准能否用于页面 | 建议将约束、时效、相关性与承诺兑现等引入正文判例，按实际对象区分标题、页面和整组得分 | 候选映射已记录，未修改 RC1 提示和公式 |
 | 2026-12-24，场景演进和下游证据 | 用户补充早期单一推荐场景的演进史与下游执行证据缺口 | 优先从当前应交付的对象抽取共性。委派型轻应用只评到交接，直接生成的应用按另一途径核对 | 已补交付范围表与 FEED 对照建议，未更改运行程序或执行平台评测 |
+| 2026-12-24，阶段设计归档 | 用户要求集中记录方案、来源与考量 | 将分散在讨论和专项复核中的依据、取舍、重审条件与四步顺序整理至评测设计 §16.1 | 保存阶段基线。后续按业务对象盘点规范覆盖，平台实测另核 |
 
 </details>
 
