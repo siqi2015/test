@@ -26,7 +26,7 @@
 
 <a name="evaluation-meeting"></a>
 
-**技术团队讨论版**　[三张架构图 PDF](01-overview/agent-system-review.pdf) · [离线演示 HTML](01-overview/agent-system-review.html)（方向键或数字键切换）。三页沿用 A 评估证据、B 样本级评估结果、C 开发评测反馈。图为建议分工，平台是否已具备相应接口仍待核实。
+**技术团队讨论版**　[直接查看三张图](01-overview/agent-system-review/README.md) · [三张架构图 PDF](01-overview/agent-system-review.pdf) · [离线演示 HTML](01-overview/agent-system-review.html)（方向键或数字键切换）。三页沿用 A 评估证据、B 样本级评估结果、C 开发评测反馈。图为建议分工，平台是否已具备相应接口仍待核实。
 
 1. **协作总图**　从候选样本和训练作业两条路径看数据怎样往返。确认 B 所需的样本与证据位置，以及 C 所需的检查点、任务组和数据版本。C 不直接回填成样本标签。
 2. **数据治理**　对照 M1–M7，确定改配额能否只重跑选池、改哪项证据必须重评。虚线表示提案经审核进入试算。M0 负责整体集成，未作为数据节点绘制。

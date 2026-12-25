@@ -4,6 +4,8 @@
 
 ## 手机主动服务 Agent
 
+**技术架构评审**　[直接查看三张图](projects/mobile-agent-data/01-overview/agent-system-review/README.md) · [三页 PDF](projects/mobile-agent-data/01-overview/agent-system-review.pdf) · [离线演示 HTML](projects/mobile-agent-data/01-overview/agent-system-review.html)
+
 [V12 最终输出评测规范草案](projects/mobile-agent-data/02-design/output-evaluation-v12.md) · 复用 V11 评测脚本，优先补充详情页产物的评测。
 
 [工程审查](projects/mobile-agent-data/05-archive/engineering-review-2026-12-21.md)与数据审查均已收到。下一步评审[候选复用和训练消费设计](projects/mobile-agent-data/01-overview/data-governance.md#data-decisions)，按[补证清单](projects/mobile-agent-data/02-design/governance-handoff.md#follow-up)核验关键缺口。
