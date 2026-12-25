@@ -431,7 +431,7 @@ evidence_refs[], coverage, evaluator_id, prompt_hash, rubric_version, run_id
 
 **第二步产物**　[通用质量要求与专项判据](output-evaluation-criteria.md)逐项核对 V11 的 22 个维度。六项通用要求供编写判例时选用，不增加评分列。标题里的预期交付与正文里的实际兑现需要对照原文核实。简单任务可以充分兑现而只需很少推导，因此不能用 A3 与 C2 的分差自动判违约。
 
-**第三步草稿**　[FEED 详情页](output-evaluation-feed.md)按当次交付、完整取文、实际送评分别核查。上传前取文需能对应最终发布版本，抓取副本需确认版本。[小范围走查](../03-statistics/feed-evidence-prompt.md)已返回。按[3.2 修订建议](output-evaluation-feed.md#feed-criteria)区分清单、定位与选定方案，详情和缩略图分别取证。已确认有引用失配案例，视觉与实际送评仍待证。先固定提示核对送评范围与判断，再对稳定误判用相同材料对比提示，避免把补采收益归给提示。
+**第三步草稿**　[FEED 详情页](output-evaluation-feed.md)按当次交付、完整取文、实际送评分别核查。上传前取文需能对应最终发布版本，抓取副本需确认版本。[小范围走查](../03-statistics/feed-evidence-prompt.md)已返回。按[3.2 修订建议](output-evaluation-feed.md#feed-criteria)区分清单、定位与选定方案，详情和缩略图分别取证。已确认有引用失配案例，视觉与实际送评仍待证。[送评输入与样例](output-evaluation-feed.md#feed-input)沿用整组和原字段。仅摘要与含详情都可进入正文评分，按实际请求核实范围。先固定提示核对送评范围与判断，再对稳定误判用相同材料对比提示，避免把补采收益归给提示。
 
 **先确定评测边界（2026-12-24）**　从单一推荐入口扩展到多种交付后，先列[本轮应交对象及可用证据](output-evaluation-v12.md#scope-by-delivery)，再抽取共用质量要求。标题的预期价值、交接的准确程度和成品的实际兑现分别取证。用户确认没有下游接卡后的执行结果。委派型轻应用只评到交接，首个完整产物专项选 FEED HTML。
 

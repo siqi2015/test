@@ -1,0 +1,38 @@
+{
+  "input": {
+    "timestamp": "2026-12-21T08:00:00+08:00",
+    "memory": "用户近期在比较日常通勤用的 20 升轻型背包，重点关注乙款的价格定位。",
+    "dialogue": [
+      {
+        "query": "我想了解乙款和同容量的另外两款相比，价位怎么样。",
+        "response": "可以按同一时间、同一容量的报价比较。"
+      }
+    ],
+    "perception": null,
+    "cospace": null,
+    "active_list": [
+      "比较三款 20 升通勤背包的价格"
+    ],
+    "deleted_list": [],
+    "existingChipsContent": [],
+    "extraInfo": "昨日行为：查看了乙款通勤背包。\n行为推测：可能仍在比较价格。\n场景记忆导航：通勤装备。"
+  },
+  "output": {
+    "decision": "recommend",
+    "greetingScope": "per_card",
+    "cards": [
+      {
+        "cardType": "FEED_CARD",
+        "pageType": "home",
+        "greeting": "你关注的乙款\n同容量通勤包价格对比",
+        "feedInfo": {
+          "title": "轻型背包横评，乙款处在什么价位",
+          "summary": "同容量的三款轻型背包中，乙款的价格居中。",
+          "downLoadUrl": "https://example.invalid/page/a",
+          "iconUrl": "https://example.invalid/icon/a",
+          "detailContent": "同容量的三款轻型背包中，乙款的价格居中。\n12 月 20 日同店标价，均为 20 升标准款，不含优惠券。\n- 甲款 150 元\n- 乙款 180 元\n- 丙款 200 元\n乙款比甲款贵 30 元，比丙款便宜 20 元。在这三款里，乙款价格更接近丙款。\n推荐理由\n你关注乙款在同容量通勤包中的价位，以上按相同规格比较。\n参考来源\n示例商店《通勤背包标准款价目表》，2026 年 12 月 20 日，20 升组。"
+        }
+      }
+    ]
+  }
+}
