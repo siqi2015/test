@@ -1,6 +1,6 @@
 # 手机主动服务 Agent · 训练数据研究
 
-[仓库首页](../../README.md) · [当前待确认问题](#questions) · [讨论与变更](#history)
+[仓库首页](../../README.md) · [评测讨论与汇报索引](#evaluation-map) · [当前待确认问题](#questions) · [讨论与变更](#history)
 
 我们负责 SFT、OPD 和 RL 的数据研究与交付。现网轨迹来自 DeepSeek V4，当前 SFT 和 OPD 目标为 Qwen3.8 27B。训练基础设施和训练算法由训练团队负责。
 
@@ -15,6 +15,23 @@
 **当前阶段**　[工程审查](05-archive/engineering-review-2026-12-21.md)和数据审查已完成首轮材料核对，可进入治理设计评审。先保全已有候选证据，核对训练所用版本、划分用途与有效监督，再决定补提哪些事实。见[合并判断](01-overview/data-governance.md#data-decisions)和[分工与补证](02-design/governance-handoff.md#follow-up)。
 
 **质量筛选子任务**　[简易版试点](02-design/trace-quality-lite-design.md#pilot-scope)先在训练输入视图内分场景抽审，分别验证错误、受监督位置与可补位性。尚无筛选增益结论。
+
+<a name="evaluation-map"></a>
+
+## 评测讨论与汇报索引
+
+**会前先读三处。** 从[设计依据与取舍 §16.1](02-design/evaluation-design.md#v12-rationale)了解为何延续 V11，再用[FEED 横评与选择两个例子 §3.2](02-design/output-evaluation-feed.md#feed-criteria)说明如何跟随业务变化，最后看[首轮对照 §3.4](02-design/output-evaluation-feed.md#feed-minimum)区分已完成的设计和待验证的效果。
+
+| 讨论时要回答的问题 | 去哪里找 |
+| --- | --- |
+| 何时改变了判断，依据是什么，还有哪些问题 | [按日期查讨论与变更](#history) · [待确认问题第 9 项](#questions) · [Agent B 初稿和小样本方案评审](02-design/output-evaluation-review.md) |
+| 评测如何适应业务扩展，怎样控制使用和维护成本 | [评测总设计 §16](02-design/evaluation-design.md#output-evolution) · [长期收敛要求](02-design/evaluation-design.md#simplicity) · [专项如何继承](02-design/output-evaluation-v12.md#inheritance) |
+| 现有业务漏评了什么，哪些原维度能复用 | [第一步 · 覆盖矩阵](02-design/output-evaluation-coverage.md) · [第二步 · 维度与判例](02-design/output-evaluation-criteria.md) |
+| 真实走查改变了哪些设计，评测方看到什么 | [第三步 · FEED 专项](02-design/output-evaluation-feed.md) · [送评样例](02-design/output-evaluation-feed.md#feed-input) · [日常报告示例](02-design/output-evaluation-feed.md#feed-report) · [单卡取证指令](03-statistics/feed-evidence-prompt.md#sample) |
+| 目前有什么可供试用 | [V12 交付设计](02-design/output-evaluation-v12.md#handoff) · [RC1 参考程序与合订说明](02-design/v12/README.md) |
+| 评测与数据治理、训练筛选如何衔接 | [治理与产物证据](01-overview/data-governance.md) · [过程评估 §14](02-design/evaluation-design.md#process) · [长短轨迹适配 §15](02-design/evaluation-design.md#routing) |
+
+**汇报边界。** RC1 已有内部试用稿，后续 FEED 修订仍在验证。原始业务材料、审查报告与内部合订本分开保存。现阶段可说明走查发现和虚构样例检查结果，尚未验证平台实际送评覆盖及模型效果。早期 [06-pilot](06-pilot/README.md) 仅供排查。
 
 ## 按任务查找
 
