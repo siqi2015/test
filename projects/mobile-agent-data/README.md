@@ -8,9 +8,9 @@
 
 **持续变化的业务与评测**　业务方会持续更新 Agent 的任务、场景和能力，原有最终输出 rubric 已停止维护。数据侧接续[最终输出评测的演进工作](02-design/evaluation-design.md#output-evolution)。Agent B 指有平台数据访问权限、参与工程开发、设计过原治理架构并完成工程与数据审查的协作 Agent。Agent B 已交初稿，见[评审结论与小样本修订建议](02-design/output-evaluation-review.md)。首版保留原评分表，按业务变化补充适用条件和可核查证据。
 
-**当前优先 · V12 评测规范**　第一步已形成[业务能力、评测对象与 V11 覆盖矩阵](02-design/output-evaluation-coverage.md)。第二步已整理[通用质量要求与 22 个原维度的适用边界](02-design/output-evaluation-criteria.md)。见[设计取舍](02-design/evaluation-design.md#v12-rationale)与[专项继承原则](02-design/output-evaluation-v12.md#inheritance)。第三步已形成[FEED HTML 需求、判例和验收草稿](02-design/output-evaluation-feed.md)。Agent B 已按[取证说明](03-statistics/feed-evidence-prompt.md)走查。已修订[3.2 评测标准建议](02-design/output-evaluation-feed.md#feed-criteria)，分开核查详情与缩略图，按承诺区分定位横评与选定结果。已整理[送评输入与两份 JSON 样例](02-design/output-evaluation-feed.md#feed-input)，已按[单卡导出指令](03-statistics/feed-evidence-prompt.md#sample)完成[一张真实页面的取文核对](02-design/output-evaluation-feed.md#feed-sample-check)。当前优先[评审设计与分工](#evaluation-meeting)。执行代码由评测侧维护，[任务二试评](03-statistics/feed-evidence-prompt.md#trial)暂缓。建议[简化日常报告](02-design/evaluation-design.md#report-scope)，原评分旁只补证据范围和确认的交付问题。委派型轻应用只评至交接。
+**当前优先 · V12 评测规范**　第一步已形成[业务能力、评测对象与 V11 覆盖矩阵](02-design/output-evaluation-coverage.md)。第二步已整理[通用质量要求与 22 个原维度的适用边界](02-design/output-evaluation-criteria.md)。见[设计取舍](02-design/evaluation-design.md#v12-rationale)与[专项继承原则](02-design/output-evaluation-v12.md#inheritance)。第三步已形成[FEED HTML 需求、判例和验收草稿](02-design/output-evaluation-feed.md)。Agent B 已按[取证说明](03-statistics/feed-evidence-prompt.md)走查。已修订[3.2 评测标准建议](02-design/output-evaluation-feed.md#feed-criteria)，分开核查详情与缩略图，按承诺区分定位横评与选定结果。已整理[送评输入与两份 JSON 样例](02-design/output-evaluation-feed.md#feed-input)，已按[单卡导出指令](03-statistics/feed-evidence-prompt.md#sample)完成[一张真实页面的取文核对](02-design/output-evaluation-feed.md#feed-sample-check)。已整理 [V12.0 RC2 完整评审稿的修订记录](02-design/output-evaluation-v12.md#rc2)。当前优先[评审设计与分工](#evaluation-meeting)。执行代码由评测侧维护，[任务二试评](03-statistics/feed-evidence-prompt.md#trial)暂缓。建议[简化日常报告](02-design/evaluation-design.md#report-scope)，原评分旁只补证据范围和确认的交付问题。委派型轻应用只评至交接。
 
-**可用材料**　已有 V11 评测脚本，当前审查未取得实际送评记录。已生成[V12 两部分合订本](02-design/output-evaluation-v12.md#handoff)内部稿和[交付核查与试用样例](02-design/v12/README.md)。[独立脚本](06-pilot/README.md)保留作离线排查参考。
+**可用材料**　已有 V11 评测脚本，当前审查未取得实际送评记录。已生成[V12 两部分合订本](02-design/output-evaluation-v12.md#handoff)内部评审稿 RC2和[交付核查与试用样例](02-design/v12/README.md)。[独立脚本](06-pilot/README.md)保留作离线排查参考。
 
 **当前阶段**　[工程审查](05-archive/engineering-review-2026-12-21.md)和数据审查已完成首轮材料核对，可进入治理设计评审。先保全已有候选证据，核对训练所用版本、划分用途与有效监督，再决定补提哪些事实。见[合并判断](01-overview/data-governance.md#data-decisions)和[分工与补证](02-design/governance-handoff.md#follow-up)。
 
@@ -43,7 +43,7 @@
 | 目前有什么可供试用 | [V12 交付设计](02-design/output-evaluation-v12.md#handoff) · [RC1 参考程序与合订说明](02-design/v12/README.md) |
 | 评测与数据治理、训练筛选如何衔接 | [治理与产物证据](01-overview/data-governance.md) · [过程评估 §14](02-design/evaluation-design.md#process) · [长短轨迹适配 §15](02-design/evaluation-design.md#routing) |
 
-**汇报边界。** RC1 已有内部试用稿，后续 FEED 修订仍在验证。原始业务材料、审查报告与内部合订本分开保存。现阶段可说明走查发现、虚构样例检查与单张实页提取结果，尚未验证平台实际送评覆盖及模型效果。早期 [06-pilot](06-pilot/README.md) 仅供排查。
+**汇报边界。** RC2 已纳入 FEED 送评与报告指导，仅做静态核对。公开合订工具仍对应 RC1。原始业务材料、审查报告与内部合订本分开保存。现阶段可说明走查发现、虚构样例检查与单张实页提取结果，尚未验证平台实际送评覆盖及模型效果。早期 [06-pilot](06-pilot/README.md) 仅供排查。
 
 ## 按任务查找
 
@@ -75,7 +75,7 @@
 6. **治理实现**。先用已有台账适配真实配方，核验跨进程重选、按需回源物化与训练派生版对照。真实脚本与 dsp 集成仍待实测。
 7. **图片与 HTML**。图片出现次数、唯一资源和受影响样本分别统计。FEED 走查发现易失引用与动态配图。需核实有效期内的授权快照与失败证据留存，核验列表外线索在各消费版本的留存、跨划分用途、引用生成时点、页面依赖及媒体实际可见性。
 8. **Agent 权限与反馈**。需确认平台内分析器的授权视图、可试算的配方参数、预算、回传事件及审批角色。
-9. **最终输出评测**。[覆盖矩阵](02-design/output-evaluation-coverage.md)已列规范缺口，实际送评覆盖仍待核。已比对代表版本的推荐规则，未发现静默条件直接放宽。后续版本和上游预测规则仍待核。用户确认当前无下游接卡后的执行结果。需区分本轮直接生成与委派，确认第三方目标证据。[专项判据](02-design/output-evaluation-criteria.md)已区分标题预期、正文推导与实际兑现。已识别 V11 上传前取文和按引用解析两种来源。新走查已示范单次生成的卡片与页面对应路径，另见资源引用失配。已核对一张脱敏实页的正文、图表、推荐理由、来源及两种离线视口。重试与覆盖、其他模板、实际送评和客户端呈现仍待核。当前先与业务方和评测侧确认首版范围、详情来源和接入职责。若会后安排试评，再核实裁判能否区分区间矛盾与正常舍入，再按需验证相对定位、选定结果及硬约束。只有稳定误判才考虑局部修订。待核实适配侧能否按生效规则列全应交对象，区分未交与漏采，并关联同版正文、有效指令及可信回执。试用时核实三方能否凭同一摘要判断可比性、用户影响和排查方向。试用阶段由接入方验证实际映射及算例，涉及旧分复现再追查原运行记录。
+9. **最终输出评测**。[覆盖矩阵](02-design/output-evaluation-coverage.md)已列规范缺口，实际送评覆盖仍待核。已比对代表版本的推荐规则，未发现静默条件直接放宽。后续版本和上游预测规则仍待核。用户确认当前无下游接卡后的执行结果。需区分本轮直接生成与委派，确认第三方目标证据。[专项判据](02-design/output-evaluation-criteria.md)已区分标题预期、正文推导与实际兑现。RC2 统一按本卡当次最终交付版本取文。还需确认用户无法取得内容时，如何与内容本身的判分共同解读。新走查已示范单次生成的卡片与页面对应路径，另见资源引用失配。已核对一张脱敏实页的正文、图表、推荐理由、来源及两种离线视口。重试与覆盖、其他模板、实际送评和客户端呈现仍待核。当前先与业务方和评测侧确认首版范围、详情来源和接入职责。若会后安排试评，再核实裁判能否区分区间矛盾与正常舍入，再按需验证相对定位、选定结果及硬约束。只有稳定误判才考虑局部修订。待核实适配侧能否按生效规则列全应交对象，区分未交与漏采，并关联同版正文、有效指令及可信回执。试用时核实三方能否凭同一摘要判断可比性、用户影响和排查方向。试用阶段由接入方验证实际映射及算例，涉及旧分复现再追查原运行记录。
 
 <a name="history"></a>
 
@@ -147,6 +147,7 @@
 | 2026-12-25，FEED 实页取文 | 用户提供脱敏卡片、页面、生成稿、背景与说明 | 已从页面提取正文，用生成稿和离线渲染交叉核对，分开看图表精度、正文矛盾与视口省略 | 单卡可转换，未证明其他模板覆盖和线上送评。未运行裁判或改动交付包 |
 | 2026-12-25，任务二试评安排 | 用户询问下一步操作。单卡已完成取文核对 | 优先使用同一卡的摘要、详情与单处修改副本，先看证据与理由。其他边界例留作回归 | 已核单卡片段差异和状态，尚未送评、派发或修改提示 |
 | 2026-12-25，评审优先 | 用户确认实际执行代码由评测侧掌握，下午先与评测和业务方讨论设计 | 暂缓试评，将任务二保留作会后备选。优先确认交付边界、实际输入和接入分工 | 已补三页发言提纲。会议结论待定，未派发或启动试跑 |
+| 2026-12-25，V12 完整评审稿 | 用户要求跳过实际试评，先按 V11 完整指导成稿，再讨论体系 | RC2 保留原维度与算法。将同版详情、判例和缺证处理纳入正文，报告仅补实际送评范围与确认异常 | 已生成私有合订本。仅核对章节、示例与代码，未运行评分。业务交付责任、实际请求及可比性待确认 |
 
 </details>
 
