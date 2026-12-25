@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>主动服务 Agent · V12 最终输出评测</title>
+<style>
+:root{--ink:#102842;--teal:#007965;--sea:#71e4c1;--paper:#f6f8f6;--soft:#51677a;--line:#cedbdc;--blue:#2360ca}
+*{box-sizing:border-box}body{margin:0;background:#263744;font-family:Arial,"Noto Sans CJK SC","Microsoft YaHei","PingFang SC",sans-serif;color:var(--ink);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+main{width:1440px;height:810px;transform-origin:0 0;position:absolute;left:0;top:0}
+section{width:1440px;height:810px;position:relative;overflow:hidden;background:var(--paper);padding:46px 76px 52px;display:none}
+section.current{display:block}
+h1,h2,h3,p{margin:0}h1,h2,h3{letter-spacing:-.02em}h1{font-size:66px;line-height:1.3}h2{font-size:48px;line-height:1.3;margin:38px 0 0}
+header,aside,.row{display:flex;align-items:center;justify-content:space-between}
+header,.kicker{font-size:19px;font-weight:700;letter-spacing:.045em}
+header b{display:flex;align-items:center;gap:14px}header b:before{content:"";width:17px;height:17px;background:var(--teal);border-radius:50% 50% 50% 0}
+header span{font-size:18px;color:var(--soft);letter-spacing:.04em}
+header em{font-style:normal;margin-left:26px;font-weight:400}
+p{font-size:24px;line-height:1.65;color:var(--soft)}
+.cover{background:var(--ink);color:white}
+.cover header b:before{background:var(--sea)}.cover header span{color:#bed0e3}
+.hero{margin-top:85px}.hero span{color:var(--sea)}.hero p{margin-top:27px;color:#d2deeb;font-size:25px;line-height:1.72}
+.art{position:absolute;right:60px;top:103px;width:515px;height:391px}
+.rail{position:absolute;left:76px;right:76px;bottom:69px;border-top:1px solid #53708b;padding-top:35px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:33px}
+.rail h3{font-size:30px;display:flex;gap:14px;align-items:center}.rail h3 small{color:var(--sea);font:700 18px Arial}
+.rail p{margin-top:13px;color:#cfdeea;font-size:22px;line-height:1.58}
+.flow{display:grid;grid-template-columns:340px 97px 451px 97px 303px;position:relative;align-items:center;margin-top:45px}
+.core,.scenario,.out{height:367px}
+.core{padding:29px 28px;background:var(--ink);color:white;border-radius:18px}
+.kicker{color:var(--teal)}.core .kicker{color:var(--sea)}.core h3{font-size:31px;line-height:1.4;margin:10px 0 22px}
+.core div{display:flex;gap:10px;align-items:center;border-top:1px solid #476078;height:71px;font-size:22px}
+.core strong{font:700 21px Arial;color:var(--sea);width:72px}
+.scenario,.out{display:flex;flex-direction:column;justify-content:space-between}
+.route{background:#fff;border-radius:13px;border:1.5px solid var(--line);height:111px;padding:17px 22px}
+.route.active{background:#dff5ec;border-color:#83ceb9}
+.route h3,.out h3{font-size:26px}.route.active h3{color:var(--teal)}
+.route p,.out p{font-size:21px;margin-top:4px;line-height:1.52}
+.out{justify-content:center;gap:30px}.out article{border-left:4px solid var(--teal);padding-left:20px}.out article:last-child{border-color:var(--blue)}
+.out p{margin-top:9px}
+aside{position:absolute;bottom:55px;left:76px;right:76px;border-top:2px solid var(--line);padding-top:26px;justify-content:flex-start;gap:24px;font-size:24px;line-height:1.5}
+aside strong{font-size:21px;color:var(--teal);white-space:nowrap}aside span{font-weight:700}
+.sub{margin-top:11px;font-size:23px}
+.case{display:grid;grid-template-columns:561px 1fr;gap:63px;margin-top:35px}
+.sample{background:#fff;padding:24px 33px;border:1px solid var(--line);border-radius:18px}
+.sample h3{font-size:27px;margin:11px 0 5px}.sample p{font-size:21px;line-height:1.5}
+.prices{margin:20px 0 16px;padding:13px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.price{display:flex;gap:18px;align-items:center;height:38px;font-size:20px}.price b{width:44px}.price i{display:block;background:#aec6dc;border-radius:2px;height:20px}.price:nth-child(2){color:var(--teal);font-weight:bold}.price:nth-child(2) i{background:var(--teal)}
+.sample .row{font-size:17px;color:var(--soft)}
+.steps{display:flex;justify-content:space-between;flex-direction:column;padding:3px 0}
+.step{display:flex;align-items:flex-start;gap:19px}.step mark{margin-top:3px;font:bold 19px Arial;color:var(--teal);background:#d9efe7;width:40px;height:40px;display:grid;place-items:center;border-radius:50%;flex:none}
+.step h3{font-size:26px}.step p{font-size:22px;line-height:1.53;margin-top:6px}
+.status{padding-top:19px;bottom:38px;display:grid;grid-template-columns:1fr 1.35fr;gap:34px;font-size:21px}
+.status div{display:flex;align-items:center;gap:14px}.status div+div strong{color:var(--blue)}
+nav{position:fixed;bottom:12px;right:15px;display:flex;gap:5px;opacity:.25;transition:opacity .15s}nav:hover,nav:focus-within{opacity:1}
+button{background:#112943;border:1px solid #96adba;border-radius:5px;cursor:pointer;color:white;font:20px Arial;width:36px;height:32px}
+button:disabled{opacity:.4;cursor:default}button:focus-visible{outline:3px solid #08ad90}
+@media screen{body{overflow:hidden}}
+@page{size:1440px 810px;margin:0}
+@media print{main{position:static;transform:none!important;height:auto}section{display:block;break-after:page}section:last-child{break-after:auto}nav{display:none}}
+</style>
+</head>
+<body>
+<main>
+<section class="cover current" aria-label="核心原则">
+<header><b>主动服务 Agent　/　V12 最终输出评测</b><span>设计讨论　·　2026.12.25<em>01 / 03</em></span></header>
+<div class="hero">
+<h1>沿用 V11 评分体系<br><span>补评用户实际拿到的结果</span></h1>
+<p>推荐卡已能交付报告、委派任务或跳转外部服务。<br>即使标题准确，详情也可能打不开，委派也可能漏掉关键条件。</p>
+</div>
+<svg class="art" viewBox="0 0 515 391" role="img" aria-label="一张推荐卡可连接报告、委派和外部服务三类交付">
+<defs>
+<pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.4" fill="#abc6e1" opacity=".26"/></pattern>
+</defs>
+<rect x="16" y="12" width="486" height="365" rx="38" fill="url(#dots)"/>
+<path d="M257 155 V203 Q257 216 243 216 H82 Q69 216 69 230 V254 M257 204 V254 M257 204 Q257 216 271 216 H432 Q445 216 445 230 V254" fill="none" stroke="#73d9c0" stroke-width="3"/>
+<rect x="97" y="36" width="320" height="127" rx="19" fill="#f0f7fa"/>
+<rect x="116" y="55" width="86" height="89" rx="12" fill="#a4ead5"/>
+<path d="M127 128V117L147 94L161 109L171 97L192 119V128Z" fill="#148972"/>
+<circle cx="172" cy="77" r="9" fill="#fff"/>
+<rect x="223" y="65" width="153" height="13" rx="6" fill="#153858"/>
+<path d="M228 100H385 M228 121H320" stroke="#87a5bc" stroke-width="9" stroke-linecap="round"/>
+<g fill="#163953" stroke="#68daba" stroke-width="2">
+<rect x="20" y="250" width="98" height="83" rx="17"/><rect x="208" y="250" width="98" height="83" rx="17"/><rect x="396" y="250" width="98" height="83" rx="17"/>
+</g>
+<g stroke="#91ebd1" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+<path d="M50 311V294M69 311V272M88 311V283"/>
+<path d="M233 282H279L268 271M279 282L268 293M281 304H235L246 315M235 304L246 293"/>
+<path d="M446 272H466V292M466 272L438 300M434 277H426V312H461V304"/>
+</g>
+<g text-anchor="middle" fill="#eaf5ff" font-size="21" font-weight="bold"><text x="69" y="368">详情报告</text><text x="257" y="368">任务委派</text><text x="445" y="368">外部跳转</text></g>
+</svg>
+<div class="rail">
+<article><h3><small>01</small>兼容与收敛</h3><p>保留原维度、权重和计分方式。<br>只增加能影响决策的指标。</p></article>
+<article><h3><small>02</small>继承与扩展</h3><p>新场景先复用已有标准，<br>只补有差异的证据和判例。</p></article>
+<article><h3><small>03</small>可靠与低成本</h3><p>程序核对链接，裁判评价内容。<br>缺证据时标明范围，不推定失败。</p></article>
+</div>
+</section>
+
+<section aria-label="主要设计架构">
+<header><b>V12　/　评测架构</b><span>设计方案<em>02 / 03</em></span></header>
+<h2>专项继承核心标准，按交付对象补充证据</h2>
+<p class="sub">先确认本轮 Agent 负责交付什么，再决定哪些要求适用。同一条目、同一维度只评一次。</p>
+<div class="flow">
+<article class="core">
+<div class="kicker" style="border:0;height:28px;font-size:19px">V11 · 稳定核心</div>
+<h3>保留六组评分</h3>
+<div><strong>D / A</strong>标题质量与预期价值</div>
+<div><strong>C / G</strong>正文与引导语</div>
+<div><strong>S / X</strong>组合与补充上下文</div>
+</article>
+<svg viewBox="0 0 97 367" aria-hidden="true"><path d="M0 184H88 M36 184V67Q36 55 48 55H88 M36 184V300Q36 312 48 312H88" stroke="#6a8e9d" stroke-width="2.5" fill="none"/><path d="M95 55L82 48V62Z M95 184L82 177V191Z M95 312L82 305V319Z" fill="#6a8e9d"/></svg>
+<div class="scenario">
+<article class="route active"><h3>FEED 详情报告　·　首个试点</h3><p>核对同版正文、标题承诺和资源引用</p></article>
+<article class="route"><h3>下游 Agent 委派</h3><p>查交接对象、动作与限制，评到交接为止</p></article>
+<article class="route"><h3>第三方跳转</h3><p>对照来源与目标，核实跳转内容是否相符</p></article>
+</div>
+<svg viewBox="0 0 97 367" aria-hidden="true"><path d="M0 55H31Q43 55 43 67V300Q43 312 31 312H0 M0 184H43 M43 111H88 M43 256H88" stroke="#6a8e9d" stroke-width="2.5" fill="none"/><path d="M95 111L82 104V118Z M95 256L82 249V263Z" fill="#6a8e9d"/></svg>
+<div class="out">
+<article><h3>原评分表</h3><p>沿用原判据与评分理由，<br>同等证据范围内比较。</p></article>
+<article><h3>交付核查</h3><p>单列证据范围和确认的异常，<br>不加权、不合成新总分。</p></article>
+</div>
+</div>
+<aside><strong>演进原则</strong><span>缺证据先补采。原标准能判断就复用，反复误判再补判例。</span></aside>
+</section>
+
+<section aria-label="FEED 试点">
+<header><b>V12　/　FEED HTML 试点</b><span>实现与验证<em>03 / 03</em></span></header>
+<h2>把详情交给裁判，把链接交给程序</h2>
+<p class="sub">走查发现，卡片文案正常时，详情链接仍可能失效。仅凭正文分，无法确定裁判读过全文。</p>
+<div class="case">
+<article class="sample">
+<div class="row"><strong class="kicker">从摘要到详情</strong><span>虚构示例 · 同容量背包</span></div>
+<h3>乙款处在什么价位？</h3>
+<p>摘要　乙款价格居中。</p>
+<div class="prices" role="img" aria-label="三款同容量背包，甲款150元，乙款180元，丙款200元">
+<div class="price"><b>甲款</b><i style="width:240px"></i>150 元</div>
+<div class="price"><b>乙款</b><i style="width:288px"></i>180 元</div>
+<div class="price"><b>丙款</b><i style="width:320px"></i>200 元</div>
+</div>
+<p>详情　乙款比甲款贵 30 元，比丙款便宜 20 元。<br>三款中，乙款的价格更接近丙款。</p>
+</article>
+<div class="steps">
+<article class="step"><mark>1</mark><div><h3>补入同版正文</h3><p>沿用原有 detailContent 字段，保留清单、单位、<br>关键图表文字和来源。只有摘要时注明范围。</p></div></article>
+<article class="step"><mark>2</mark><div><h3>沿用 C1、C2、C3 评价内容</h3><p>看依据、承诺兑现和可读性。标题只承诺说明价位，<br>无需替用户选出最值得购买的一款。</p></div></article>
+<article class="step"><mark>3</mark><div><h3>分开核对详情与缩略图</h3><p>对照工具返回与最终引用，分别记录取用结果。<br>只有缩略图损坏时，保留正文评价。</p></div></article>
+</div>
+</div>
+<aside class="status"><div><strong>已完成</strong>RC1 试用稿与模拟输入检查</div><div><strong>待验证</strong>真实页面提取、资源核验接入与裁判对照试评</div></aside>
+</section>
+</main>
+<nav aria-label="幻灯片导航"><button aria-label="上一页">←</button><button aria-label="下一页">→</button><button aria-label="全屏" title="全屏">⛶</button></nav>
+<script>
+const slides=[...document.querySelectorAll('section')],buttons=document.querySelectorAll('button'),stage=document.querySelector('main')
+function resize(){const z=Math.min(innerWidth/1440,innerHeight/810);stage.style.transform='translate('+(innerWidth-1440*z)/2+'px,'+(innerHeight-810*z)/2+'px) scale('+z+')'}
+let i=0
+function show(n){i=Math.max(0,Math.min(n,2));slides.forEach((s,k)=>s.classList.toggle('current',k===i));buttons[0].disabled=i===0;buttons[1].disabled=i===2}
+buttons[0].onclick=()=>show(i-1);buttons[1].onclick=()=>show(i+1);buttons[2].onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
+addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='PageDown'||(e.key===' '&&e.target===document.body)){e.preventDefault();show(i+1)}if(e.key==='ArrowLeft'||e.key==='PageUp')show(i-1);if(e.key==='Home')show(0);if(e.key==='End')show(2)})
+let x;addEventListener('touchstart',e=>x=e.touches[0].clientX);addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-x;if(Math.abs(dx)>65)show(i-Math.sign(dx))})
+addEventListener('resize',resize);resize();show(0)
+</script>
+</body>
+</html>

@@ -20,6 +20,8 @@
 
 ## 评测讨论与汇报索引
 
+**三页汇报**　[直接看 PDF](01-overview/output-evaluation-brief.pdf) · [离线演示 HTML](01-overview/output-evaluation-brief.html)（下载后打开，用方向键翻页）。依次介绍核心原则、评测架构和 FEED 试点，示例为虚构。
+
 **会前先读三处。** 从[设计依据与取舍 §16.1](02-design/evaluation-design.md#v12-rationale)了解为何延续 V11，再用[FEED 横评与选择两个例子 §3.2](02-design/output-evaluation-feed.md#feed-criteria)说明如何跟随业务变化，最后看[首轮对照 §3.4](02-design/output-evaluation-feed.md#feed-minimum)区分已完成的设计和待验证的效果。
 
 | 讨论时要回答的问题 | 去哪里找 |
