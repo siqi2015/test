@@ -1,6 +1,8 @@
-# 第一步 · 当前业务能力、评测对象与 V11 覆盖矩阵
+# V12 参考 · 业务能力与 V11 覆盖矩阵
 
-[项目入口](../README.md) · [方案来源与取舍](evaluation-design.md#v12-rationale) · [V12 试用稿](output-evaluation-v12.md) · [交付检查说明](v12/README.md)
+> **换版参考。** 按对象和证据判断覆盖，未验证平台实际覆盖率。 适用范围以 [RC2 修订记录](output-evaluation-v12.md#rc2) 为准。
+
+[项目入口](../README.md) · [方案来源与取舍](evaluation-design.md#v12-rationale) · [V12 现行设计](output-evaluation-v12.md) · [交付检查说明](v12/README.md)
 
 2026-12-24 · 初版盘点，依据代表版本的业务规则、既有扫描、规范和审查材料。适用范围是当前主动服务 Agent 的最终输出。表中列的是核查问题，不新增同名评分列。没有取得 V11 实际送评记录，不报告现网覆盖率。
 

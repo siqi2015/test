@@ -1,5 +1,7 @@
 # Agent 轨迹筛选的两张核心架构图
 
+> **设计沿革。** 两版图保留最初取舍。跨系统关系见[当前架构图](agent-system-review/README.md)，首轮执行依据见[单规则试点](../02-design/trace-quality-lite-design.md#pilot-scope)。
+
 [项目导航](../README.md) · [上层数据治理框架](data-governance.md) · [简易版](#lite) · [完整版](#full)
 
 2026-12-18 · 设计档案。记录最初讨论的两种架构及其取舍，尚未实施或验证训练收益。图中箭头表示数据或判断依据的流向。可直接查看 [HTML 图解](trace-quality-brief.html) 或 [PDF 第 2、3 页](trace-quality-brief.pdf)。

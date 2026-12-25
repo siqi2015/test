@@ -1,5 +1,7 @@
 # 给内网 Agent 的指令 · 现有数据审查
 
+> **换版复审模板。** 首轮已收到报告。同一批次只补[审查后仍缺的证据](../02-design/governance-handoff.md#follow-up)，不重复发起完整审查。
+
 **负责人使用方法**　把本文件和[详细任务书](data-review-requirements.md)交给可访问数据的 Agent。若只能粘贴文字，从下一行起复制到文件末尾即可。预期收到一份 `data-reality-review.md`，由负责人审核后再共享。
 
 ---

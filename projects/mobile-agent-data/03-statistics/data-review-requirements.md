@@ -1,5 +1,7 @@
 # 现有数据审查任务书
 
+> **换版复审模板。** 首轮已收到报告。同一批次只补[审查后仍缺的证据](../02-design/governance-handoff.md#follow-up)，不重复发起完整审查。
+
 2026-12-21 · v1.0 · 面向数据负责人、资产维护人和训练接口人
 
 [给执行 Agent 的指令与报告模板](data-review-prompt.md) · [原统计口径](trace-quality-data-request.md) · [统计空表](trace-quality-stats-template.xlsx) · [工程审查归档](../05-archive/engineering-review-2026-12-21.md)

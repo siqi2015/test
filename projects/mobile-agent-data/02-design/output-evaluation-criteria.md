@@ -1,6 +1,8 @@
-# 第二步 · V12 通用质量要求与专项判据
+# V12 参考 · 原维度与专项判据
 
-[第一步：业务与覆盖](output-evaluation-coverage.md) · [设计依据](evaluation-design.md#v12-rationale) · [V12 试用稿](output-evaluation-v12.md#inheritance) · [FEED 对照例](output-evaluation-coverage.md#coverage-cases)
+> **换版参考。** 按对象复用已有维度，不新增评分项。 适用范围以 [RC2 修订记录](output-evaluation-v12.md#rc2) 为准。
+
+[第一步：业务与覆盖](output-evaluation-coverage.md) · [设计依据](evaluation-design.md#v12-rationale) · [V12 现行设计](output-evaluation-v12.md#inheritance) · [FEED 对照例](output-evaluation-coverage.md#coverage-cases)
 
 2026-12-24 · 设计建议。供编写专项规则和复核判例使用。原评分维度、提示、门控和算法保持 RC1 现状。下文的共用要求不产生额外分数，尚未做平台验证。
 
