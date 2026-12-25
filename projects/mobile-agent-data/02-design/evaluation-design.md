@@ -511,6 +511,8 @@ evidence_refs[], coverage, evaluator_id, prompt_hash, rubric_version, run_id
 
 ## 18. 评估体系总架构与结果复用
 
+[三张技术架构图](../01-overview/agent-system-review.pdf) · [A/B/C 交换的证据和版本](../01-overview/data-governance.md#evaluation-integration)
+
 **讨论稿 · 2026-12-25**　评估体系面向数据治理、模型迭代和业务上线共同提供判断。各模块能单独运行、单独出报告，也可以按同一次运行组合分析。数据筛选是其中一种用途。
 
 ### 18.1 整体架构
