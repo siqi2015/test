@@ -1,6 +1,6 @@
 # V12 最终输出评测 · RC2 设计与接入
 
-[评估总架构](evaluation-design.md#evaluation-system) · [交付边界](#scope-by-delivery) · [判据继承](#inheritance) · [FEED 实施说明](output-evaluation-feed.md) · [接入核对](#batch-review)
+[RC2 公开接入指南](v12/V12-public.md) · [评估总架构](evaluation-design.md#evaluation-system) · [交付边界](#scope-by-delivery) · [判据继承](#inheritance) · [FEED 实施说明](output-evaluation-feed.md) · [接入核对](#batch-review)
 
 **当前状态**　已有 V11 配套脚本，V12 设计沿用原计分，RC2 是内部完整评审稿。未进行实际试评，平台接入与模型效果待验证。本页记录公开设计和新旧规范的衔接。旧的[原型](../06-pilot/README.md)只供排障，[合订工具](v12/README.md)仍生成 RC1。
 

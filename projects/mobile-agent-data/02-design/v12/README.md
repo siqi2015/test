@@ -1,4 +1,6 @@
-# V12.0 RC1 · 新增交付核查
+# V12 · 交付核查与参考文件
+
+**[先读 V12.0 RC2 公开接入指南](V12-public.md)**。下文说明 RC1 合订工具与 RC2 继续复用的交付核查程序。
 
 [返回完整设计](../output-evaluation-v12.md) · [参考实现](delivery.py) · [虚构样例](examples.json) · [单项复核提示](review.md)
 

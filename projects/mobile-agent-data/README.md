@@ -19,7 +19,7 @@
 | --- | --- | --- |
 | 设计治理、分配工程工作 | [治理总设计](01-overview/data-governance.md) | [M0–M7 分工与验收](02-design/governance-handoff.md#packages) · [两份审查后待补证据](02-design/governance-handoff.md#follow-up) |
 | 统一评估与模型比较 | [评估系统总设计](02-design/evaluation-design.md) | [过程](02-design/evaluation-design.md#process) · [效率](02-design/evaluation-design.md#run-comparison) · [控制复杂度](02-design/evaluation-design.md#simplicity) |
-| 评最终输出和交付物 | [V12 RC2 设计与版本边界](02-design/output-evaluation-v12.md) | [FEED 取证与对照](02-design/output-evaluation-feed.md#feed-input) · [日常报告](02-design/output-evaluation-feed.md#feed-report) |
+| 评最终输出和交付物 | [V12 RC2 公开接入指南](02-design/v12/V12-public.md) · [设计与版本边界](02-design/output-evaluation-v12.md) | [FEED 取证与对照](02-design/output-evaluation-feed.md#feed-input) · [日常报告](02-design/output-evaluation-feed.md#feed-report) |
 | 选训练样本与核对监督 | [单规则筛选试点](02-design/trace-quality-lite-design.md#pilot-scope) | [分用途交付](02-design/teacher-trace-to-qwen-sft-plan.md#delivery) · [长短轨迹](02-design/evaluation-design.md#routing) · [研究依据](04-research/trace-sft-curation-research.md#evidence) |
 
 **协作边界。** 数据侧维护数据方案和评估设计。现网来源为 DeepSeek V4，SFT 和 OPD 目标为 Qwen3.8 27B。训练团队维护训练设施与算法，评测侧维护现有脚本。Agent B 指能访问平台数据、参与原治理设计和两次审查的协作 Agent。业务能力持续变化，评测变更先核对任务义务与实际输入。
@@ -55,5 +55,6 @@
 | 2026-12-25，评估体系独立复用 | 用户提出将评估从治理中的一个模块提升为可独立分析和供下游使用的架构 | 从筛选链内的过程评审扩展为三个可选评估模块。治理通过 M3 接入，M4 决定选样 | 架构建议已归档。保留原评测脚本与治理编号，未运行或部署 |
 | 2026-12-25，技术团队架构讨论 | 业务方参与工程实现，用户要求以系统图为主 | 将治理与评估协作、治理内部和评估内部各画一页，沿用同组接口标识，原 FEED 介绍留档 | 已生成 HTML 与 PDF。接口和技术分工为评审建议，未更改实现 |
 | 2026-12-25，按现行设计收敛文档 | 用户希望合并沿用内容，旧方案只供回查 | 首页按两套系统和训练用途导航，已替代的评估、成样和试用设计移出当前阅读路径 | 保留原始证据、历史讨论、脚本和旧入口。此次只整理文档，未改变试点状态 |
+| 2026-12-25，文档同步 | 用户要求同步本地文档 | 按使用方整理 RC2 公开接入指南，复用已发布的虚构样例与核查程序 | 主提示、计分源码与内部审查原件仍在授权环境。未执行实际评测 |
 
 同一主题更新主文档，本页只维护当前状态、第 9 节问题和第 10 节变更依据。跨阶段记录转入归档。遵循[研究工作规范](../../skills/agent-research-workflow/SKILL.md)。原始数据、内部完整规范和运行记录留在授权环境。
