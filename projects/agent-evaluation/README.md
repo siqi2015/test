@@ -130,6 +130,7 @@ flowchart TB
 
 ## 协作方式
 
-- 从 `research/mobile-agent-data` 按任务开分支，开发成果合回该项目分支。已有设计沿用上方链接，后续按实际模块增加实现和测试。
+- Agent B 在指定内部仓实现完整系统和平台适配，仓内旧版完整实现只读。内部任务指令单独提供仓库入口。
+- 公开设计与通用组件从 `research/mobile-agent-data` 按任务开分支，开发成果合回该项目分支。已有设计沿用上方链接，后续按实际模块增加实现和测试。
 - [原系统参考分支](https://github.com/siqi2015/test/tree/reference/eval)的 [snapshot/](https://github.com/siqi2015/test/tree/reference/eval/snapshot) 仅供阅读。引用时记录快照提交号。在本目录独立设计和实现，不从参考分支派生、合并或在其上修改。构建、测试和运行不依赖该副本。
 - 按[仓库约定](../../AGENTS.md)维护[项目记录](../mobile-agent-data/README.md#history)。公开仓仅保存可公开的设计、代码和虚构样例。内部规范、真实数据和运行记录留在授权环境。
