@@ -1,0 +1,1 @@
+{"content": "测试输入：为一位喜欢金铲铲之战的用户生成推荐卡片。", "modeloutput": "{\"cards\": [{\"greeting\": \"开黑上分好时机\", \"chips\": [{\"displayText\": \"金铲铲最新天选机制速查\", \"clawAgentPrompt\": \"生成天选机制速查轻应用\"}]}]}"}

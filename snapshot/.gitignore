@@ -1,0 +1,59 @@
+# ============================================================
+# 主动推荐评测台 .gitignore
+#
+# 纳入版本控制：eval_server.py / eval_recommend.py / gen_cases.py、
+#               评分Prompt(夜间生产.md 及三个版本md)、README.md、
+#               smoke_test.py、mock_input.json
+# 忽略：Python环境与缓存、编辑器配置、results/ 运行产物
+# ============================================================
+
+# ---- Python 运行产物 ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# ---- 虚拟环境（含 flask 等依赖，见 README 重建方法） ----
+.venv/
+venv/
+
+# ---- 编辑器 / IDE 本机配置 ----
+.vscode/
+.idea/
+*.swp
+
+# ---- 操作系统杂项 ----
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# ---- results/ 评测运行时产物 ----
+# 全部可再生；且 CSV/JSONL 含真实用户会话内容与 LLM 原始回复，
+# 入库有体积和隐私双重问题，故整个目录忽略。
+# 确需入库某份样例数据时可用: git add -f results/xxx.csv
+results/
+
+# ---- 日志与临时文件 ----
+*.log
+*.tmp
+
+# ---- 真实用户会话数据（2026-12-15 新增排除）----
+# 与 results/ 同理：含真实用户上下文/记忆/会话原文，入库有隐私与体积双重问题。
+# 这些目录此前从未被跟踪，保持排除。
+data/
+2012-eval-v2/*
+!2012-eval-v2/README.md
+extract_output/
+model_a-result/
+xy_1105_提取/
+eval_回归验证/
+
+# ---- 大体积压缩包（可再生/外部交付件）----
+archives/*.zip
+*.zip
+
+# ---- 本地切换备份（git 历史已保留旧版本）----
+_bak_before_v11/
+
+# ��ʱ�ύ��Ϣ�ļ�
+_cm.txt
