@@ -9,7 +9,7 @@
 | 工作方向 | 从这里开始 |
 | --- | --- |
 | 数据治理 | [资产、策略与交付](projects/mobile-agent-data/01-overview/data-governance.md) · [模块分工](projects/mobile-agent-data/02-design/governance-handoff.md#packages) |
-| 评估系统 | [过程、结果与效率](projects/mobile-agent-data/02-design/evaluation-design.md) · [V12 RC2 公开接入指南](projects/mobile-agent-data/02-design/v12/V12-public.md) · [设计依据](projects/mobile-agent-data/02-design/output-evaluation-v12.md) |
+| 评估系统 | [自主评测项目](projects/agent-evaluation/README.md) · [过程、结果与效率](projects/mobile-agent-data/02-design/evaluation-design.md) · [V12 RC2 公开接入指南](projects/mobile-agent-data/02-design/v12/V12-public.md) · [设计依据](projects/mobile-agent-data/02-design/output-evaluation-v12.md) |
 | 训练数据 | [轨迹筛选](projects/mobile-agent-data/02-design/trace-quality-lite-design.md) · [训练消费与交付](projects/mobile-agent-data/02-design/teacher-trace-to-qwen-sft-plan.md) |
 
 [历史设计、研究来源与复审模板](projects/mobile-agent-data/05-archive/README.md) · [项目约定](AGENTS.md) · [研究规范](skills/agent-research-workflow/SKILL.md)

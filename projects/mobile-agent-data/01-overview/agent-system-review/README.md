@@ -1,6 +1,6 @@
 # 数据治理与评估系统 · 技术架构评审
 
-[三页 PDF](../agent-system-review.pdf) · [离线演示 HTML](../agent-system-review.html) · [接口定义](../data-governance.md#evaluation-integration) · [评估架构](../../02-design/evaluation-design.md#evaluation-system)
+[本页独立 PDF](README.pdf) · [演示版 PDF](../agent-system-review.pdf) · [离线演示 HTML](../agent-system-review.html) · [接口定义](../data-governance.md#evaluation-integration) · [评估架构](../../02-design/evaluation-design.md#evaluation-system)
 
 三张图沿用同一组接口。**A** 提供评估证据，**B** 回传样本级明细，**C** 回传开发评测反馈。点击图片可查看大图。
 
