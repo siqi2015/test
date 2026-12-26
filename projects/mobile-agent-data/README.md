@@ -2,7 +2,7 @@
 
 [三张技术架构图](01-overview/agent-system-review/README.md) · [待确认问题](#questions) · [最近调整](#history) · [历史归档](05-archive/README.md)
 
-**当前优先推进评测工程化。** 工程和数据审查已收到反馈。首个工程目标是用一份冻结输入复现原选样并核对训练实际消费。V12 RC2 已同步评审并冻结。[离线转换与计分核对](../agent-evaluation/rc2/README.md)已可运行，[首版架构和试用条件](../agent-evaluation/README.md#architecture)已整理。据项目负责人说明，评测侧由 Agent 遵循完整规范执行。[自主评测项目](../agent-evaluation/README.md)与[脱敏参考目录](https://github.com/siqi2015/test/tree/reference/eval/snapshot)已分开建立。[协作边界](02-design/evaluation-design.md#eval-collaboration)要求参考材料仅供阅读。已完成[首份参考快照核对](../agent-evaluation/README.md#snapshot-review)，已核对[完整规范的执行说明](02-design/output-evaluation-v12.md#handoff)和离线输入状态。[Agent B 已核对整组样例](03-statistics/feed-evidence-prompt.md#asset-check)。归档可逐卡匹配，图表等关键信息尚不能完整提取。[样例源码复核](02-design/output-evaluation-feed.md#html-review)显示不同图表可共用片段读取，实际呈现和图文一致性待核。未启动试评。平台接入、质量过滤收益和上线指标均待验证。
+**当前优先推进评测工程化。** 工程和数据审查已收到反馈。首个工程目标是用一份冻结输入复现原选样并核对训练实际消费。V12 RC2 已同步评审并冻结。FEED 主评测只评文字及语义结构，视觉质量与图文一致性留作后续专项候选。[离线转换与计分核对](../agent-evaluation/rc2/README.md)已可运行，[首版架构和试用条件](../agent-evaluation/README.md#architecture)已整理。据项目负责人说明，评测侧由 Agent 遵循完整规范执行。[自主评测项目](../agent-evaluation/README.md)与[脱敏参考目录](https://github.com/siqi2015/test/tree/reference/eval/snapshot)已分开建立。[协作边界](02-design/evaluation-design.md#eval-collaboration)要求参考材料仅供阅读。已完成[首份参考快照核对](../agent-evaluation/README.md#snapshot-review)，已核对[完整规范的执行说明](02-design/output-evaluation-v12.md#handoff)和离线输入状态。[Agent B 已核对整组样例](03-statistics/feed-evidence-prompt.md#asset-check)。归档可逐卡匹配，图表等关键信息尚不能完整提取。[样例源码复核](02-design/output-evaluation-feed.md#html-review)显示不同图表可共用片段读取，实际呈现和图文一致性待核。未启动试评。平台接入、质量过滤收益和上线指标均待验证。
 
 <a name="evaluation-map"></a>
 <a name="evaluation-meeting"></a>
@@ -40,7 +40,7 @@
 | 6 | 工程集成 | 能否跨进程复选、按需物化并对照训练派生版？现有脚本与流水线的接口待实测。 |
 | 7 | 图片与 HTML | 能否在有效期内留存授权证据，核实重试覆盖、同版绑定、实际送评及客户端呈现？ |
 | 8 | Agent 权限 | 分析与策略 Agent 各能读取什么、试算哪些参数、使用多少预算，谁审批？ |
-| 9 | 评估联用 | 样例已能构造任务和索引。如何稳定映射上下文？步骤归属可从样例源码读取。如何核实同版展示与分组图方向？如何识别承载关键信息的图片？哪些场景必须交付详情，哪些历史任务能同口径比较？实际评测是否汇总正文分、混排展示是否逐条对齐？当前评测复用历史输出还是新模型运行？评测侧能否读取已绑定的详情？当版引导语范围有无依据？判分模型最终能否读到本次同卡的完整详情？A/B/C 的关联键、责任方与重算范围是什么？如何区分可见窗口和完整运行，确定时限、资源口径和缺证报告？ |
+| 9 | 评估联用 | 样例已能构造任务和索引。如何稳定映射上下文？步骤归属可从样例源码读取。如何核实图表文字与同版展示对应？哪些图形关系需要后续多模态核验？如何识别承载关键信息的图片？哪些场景必须交付详情，哪些历史任务能同口径比较？实际评测是否汇总正文分、混排展示是否逐条对齐？当前评测复用历史输出还是新模型运行？评测侧能否读取已绑定的详情？当版引导语范围有无依据？判分模型最终能否读到本次同卡的完整详情？A/B/C 的关联键、责任方与重算范围是什么？如何区分可见窗口和完整运行，确定时限、资源口径和缺证报告？ |
 
 <a name="history"></a>
 
