@@ -1,6 +1,6 @@
 # V12 RC2 · 离线送评准备与结果核对
 
-[项目架构](../README.md#architecture) · [评测口径](../../mobile-agent-data/02-design/v12/V12-public.md) · [平台核对](../../mobile-agent-data/03-statistics/feed-evidence-prompt.md#asset-check)
+[项目架构](../README.md#architecture) · [评测口径](../../mobile-agent-data/02-design/v12/V12-public.md) · [平台核对](../../mobile-agent-data/03-statistics/feed-evidence-prompt.md#convert-task)
 
 本工具保持已评审的 RC2 规范、主提示和计分代码不变。转换时不访问链接、不执行 HTML 脚本、不调用模型。评测侧仍按原方式调用 Agent。把真实材料留在授权环境，以下例子全部虚构。
 
@@ -10,10 +10,13 @@
 
 ```bash
 python3 -m pip install -r requirements.txt
+python3 -B page_text.py --check
 export PRIVATE=../../../work/private
 python3 -B prepare.py examples/tasks.jsonl --assets examples/assets.jsonl --out "$PRIVATE/demo-01"
 python3 -B -m unittest -v
 ```
+
+先检查实际安装的 lxml 和 libxml2 能否严格读取 HTML5。若出现 `parser_unsupported_html5`，换用通过自检的解释器或构建，重新跑示例。单看 lxml 版本不足以确认兼容性。
 
 预期两条任务均可组装。一条的第 2 张卡是 FEED，展开后对应排名 3，正文有表头、单位、三行数据、理由和来源。另一条只保留摘要。两条均未调用裁判。无私有规范时最后的计分集成测试自动跳过。
 
@@ -42,13 +45,28 @@ python3 -B -m unittest -v
 | binding | 仅当已有记录能确定同次同卡、最终引用和版本一致时填 same。下载次序、标题近似或第几次工具调用都不够 |
 | source、file | html 或 text 指向索引所在目录内的 UTF-8 相对路径。inline 使用终态已带的 detailContent。单个资产上限 8 MiB。不允许跨目录取文件 |
 | text_status | complete 表示上游已确认可读证据完整，可来自已校验模板与自动检查。缺证或部分取文不补正文。不得给全批未知页面统一填 complete |
-| visual | 仅已确认图表数据与展示对应的指定标签、条形、数值结构使用 verified_widget。图与正文确实等价或装饰性时用 redundant。其余含图页面保留缺证状态 |
+| visual | 已核实文字、分组、顺序与同版展示对应的受支持图表用 verified_widget。图与正文确实等价或装饰性时用 redundant。其余含图页面保留缺证状态 |
 
-**先确认一张 HTML 能否取文。** 无需先认定完整或制作整组输入。下面的输出只用于内部人工比对。脚本不会加载外部资源或运行浏览器。仅静态还原标题、列表、简单表格、日期、正文、来源标题与部分可核图表。遇到复杂合并表格、未知脚本、不能确认的图片等不拼接残缺正文。来源链接属性不会进入文本。依赖链接地址、CSS 隐藏规则、画布或脚本才能核对的信息需另取证。重要来源或内容不能还原时，不标 complete。
+### 先取文核对，再按证据制备
 
 ```bash
-python3 -B page_text.py examples/brief.html --out "$PRIVATE/preview-01.txt"
+python3 -B page_text.py examples/brief.html --review --out "$PRIVATE/preview-01.md"
 ```
+
+`--review` 将候选文字写入新文件，标准输出只含版本、文件摘要、字符数、视觉核对项和未送评标记。核对项为空也不代表可送评。原 HTML 保留图片字节，预览用零基 figure 位置及 src 字符串摘要定位图片，不把图片或脚本放进正文。没有 figure 的图片位置为 null。不可直接把预览输出标成完整 text 绕过核对。
+
+- 支持静态正文、简单表格、经审阅的挂载脚本内单一固定 HTML 字符串及已知图片查看器。按嵌套结构保留步骤、箭头、组名、印出的数值和来源。未知脚本、挂载不唯一、复杂表格等保留失败原因。脚本外壳变动后要重新审核，不能放行任意表达式。
+- `widget` 要求核实图中信息。只有形状没有明确标注的关系记为 `visual_relation_unverified`，即便填 verified_widget 也不按完整详情送评。图片等记为 `visual_unverified`，仅当确认装饰性或证据等价才用 redundant。visual 适用于整页，混合页面不能只核对一处。
+- `prepare.py` 只走严格提取。用原页及已核索引生成请求，保留合格正文，缺口按原规则回退。解析版本记录在 summary.json 的 extractor，输入及计分契约不变。
+
+**整组对照。** 在同一私有目录保留 B 的完整索引，另存一份 A 的索引，只去掉目标卡那一行。确认任务、其他卡和预算均相同。分别对同一 tasks.jsonl 执行下面两条命令，目录名为示例。
+
+```bash
+python3 -B prepare.py "$PRIVATE/tasks.jsonl" --assets "$PRIVATE/assets-a.jsonl" --out "$PRIVATE/arm-a"
+python3 -B prepare.py "$PRIVATE/tasks.jsonl" --assets "$PRIVATE/assets.jsonl" --out "$PRIVATE/arm-b"
+```
+
+按任务键查 ledger，再按 request_line 取出请求。B 中原卡应有完整详情，移除该字段后请求与 A 相同。A 的缺索引是对照操作，不能记作线上缺件。两组都只读到摘要、出现预算回退或任务拦截时，记录原因，不报告对照通过。实际试评时分开存放两组回传。
 
 ## 评测侧如何回传
 

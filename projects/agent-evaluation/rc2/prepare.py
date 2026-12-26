@@ -9,7 +9,7 @@ from collections import Counter
 from datetime import datetime
 from pathlib import Path
 
-from page_text import Gap, extract, require
+from page_text import EXTRACTOR_VERSION, Gap, extract, require
 
 VERSION = "rc2-prep-1"
 MAX_FILE = 8 * 1024 * 1024
@@ -278,7 +278,8 @@ def batch(tasks, manifest, out, scope=None, max_chars=None):
                 counts["blocked"] += 1
                 gaps[entry["reason"]] += 1
             ledger.write(json.dumps(entry, ensure_ascii=True) + "\n")
-    summary = {"version": VERSION, "scope_override": scope, "max_chars": max_chars,
+    summary = {"version": VERSION, "extractor": EXTRACTOR_VERSION,
+               "scope_override": scope, "max_chars": max_chars,
                **{k: counts[k] for k in ("tasks", "ready", "blocked", "detail", "summary", "empty")},
                "feed_reasons": dict(reasons), "blocked_reasons": dict(gaps),
                "unused_asset_keys": len(assets.keys()-seen), "judge_called": False}
