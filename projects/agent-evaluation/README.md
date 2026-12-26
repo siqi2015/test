@@ -106,7 +106,11 @@ flowchart TB
 
 ## 接入准备
 
-从一条含 FEED 的任务追踪原卡、详情、判分材料、计分副本和报告。优先核对[整组数据交付条件](../mobile-agent-data/03-statistics/feed-evidence-prompt.md#asset-check)。记录规范要求、代码支持、实际运行证据和未知项。用[仅摘要](../mobile-agent-data/02-design/feed-input-examples/summary.json)和[含详情](../mobile-agent-data/02-design/feed-input-examples/detail.json)两份虚构输入确认差异。两种输入都可能有正文分，评分状态不能单独证明看到了详情。
+**平台反馈**　[Agent B 已核对一组任务](../mobile-agent-data/03-statistics/feed-evidence-prompt.md#asset-check)。归档文件能与最终卡片对应。任务试装临时假设引导语逐卡展示，正式使用前须核实。先用自带示例检查解析环境。环境可用后，现有取文仍会漏掉新图表里的信息，图文页也未确认完整。该样例不能推算全量覆盖率。
+
+**建议先验证一张图表卡。** 在授权侧对照最终页面，保留正文和图里的步骤、关系与单位。确认同版、完整后，用现有 `source=text` 接入，保留原页和派生文本的对应记录。检查整组请求中原卡的摘要及详情，尤其是仅在图中出现的内容。无法确认时保留摘要并记录缺口。正式送评再核对裁判实收内容。
+
+**本地虚构对照**　同一份文本标记完整时进入原卡详情，完整性未知时仅保留摘要。两次均能组装任务。转换器依赖上游核实内容，测试只验证传递和回退，未验证真实页面提取或模型评分。
 
 ## 协作方式
 
