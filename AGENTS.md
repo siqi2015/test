@@ -2,6 +2,8 @@
 
 本分支负责 Agent 数据研究与工程。2026-12-21 起负责数据侧治理框架设计与模块交接，轨迹评估和筛选是其中的能力。第 14–15 条记录早期样本与 demo 阶段，最新范围和待核验项以项目说明为准。此前主动服务 Agent 的记忆评测、筛选与合成方案保留。训练基础设施和训练算法由其他同事配合。
 
+**轨迹评估接续要求（2026-12-28）**　设计、实现或复核本项目轨迹评估与选样时，先读[长期原则](projects/mobile-agent-data/02-design/evaluation-design.md#trace-principles)和项目首页的当前状态。沿用其中的证据、责任和用途边界。试点假设及[历史归档](projects/mobile-agent-data/05-archive/README.md#trace-retired)不自动成为现行规则。原则变更时同步更新主文档与调整依据。
+
 1. 开始本项目工作时，先读取 `skills/agent-research-workflow/SKILL.md`，按任务读取其 `references/workflows.md`、`references/data-and-evidence.md` 和 `references/writing.md`。后续讨论、设计、实验、实现和阶段整理沿用该 skill；用户当次明确要求优先。
 2. 项目入口与当前讨论记录在 `projects/mobile-agent-data/README.md`；架构图、技术设计、统计交接、研究依据和历史资料分别存放在项目的 `01-overview/`、`02-design/`、`03-statistics/`、`04-research/` 和 `05-archive/`。早期数据流程与例子保存在 `05-archive/architecture-and-technical-options.md`；前版广泛技术比较已折叠为历史参考，不作为当前执行计划。先读现状，区分已确认要求、建议方案和实测结果；同一主题优先更新现有文档。用户暂时无法提供更多资料时，推进不依赖这些资料的公开资源研究和方案工作，不反复将已知缺口当作必须再次回答的问题。
 3. 治理架构维护在项目的 `01-overview/data-governance.md`，实现分工与验收维护在 `02-design/governance-handoff.md`。区分设计、材料所报进度和当前实测，先对齐既有实现与真实资产。此前推荐生成与记忆评估工作作为独立业务路径保留，不把其数据边界套用到新 trace。后续实现和实验依照用户确认的范围推进，不把文档中的候选方向自动当作已决定的任务。
