@@ -2,7 +2,7 @@
 
 候选版本。用同一份应评清单制备请求和校验回传。内部完整规范、主提示、计分器与业务规则表独立分发。RC2 保持冻结，不要把两版请求、提示和评分程序混用。无网络调用。
 
-**[Agent B 从这里开始 · 运行文件生成和三题试评](pilot.md)**。只有 V11-feed 合订本时，用 [from_v11.py](from_v11.py) 在内网生成两版运行文件。已有 RC2 时仍可用 upgrade.py。已有请求用 [只读模拟检查](replay_pilot.py) 复核。三类任务使用 pilot.py 做材料检查，平台负责真实裁判调用。
+**[离线验收与评测侧交接](pilot.md)**。只有 V11-feed 合订本时，用 [from_v11.py](from_v11.py) 在内网生成两版运行文件。已有 RC2 时仍可用 upgrade.py。已有请求用 [只读模拟检查](replay_pilot.py) 复核。三类任务使用 pilot.py 做材料检查，本阶段已通过 mock。评测侧负责实际模型、接口和调用链路。
 
 ## 最短接入路径
 
@@ -36,4 +36,4 @@ result = check_reply(request, audit, reply, spec_path)
 3. 未提供作用域时严格制备阻断。只有协议明确时才传 scope 和已核实的 scope_evidence 引用。单独传 scope 在源无范围时只允许诊断，回传需显式 diagnostic=True。实际展示和业务是否接受仍需单独核实。
 4. 对应交但空白的材料，先核实原件。只有确认源头漏交才传 confirmed_missing，按卡 G 用 cards[0].greeting，全局用 greeting，C 用 cards[0].chips[0] 或 cards[1]。清单必须精确匹配。提取失败或绑定未知不能作为漏交证明。摘要仍在时 FEED 沿用 scored 并标注仅摘要。若加入清单后超限，重做预算，不能截断正文。
 5. audit.comparison 展示同一份材料的静态分母和差异排名，global 的 G 条目数为空。按卡时每项复用，按适用条目聚合。audit.feeds 中 prepared 标记 detail、summary 或 empty，reason 是取文原因。对照组主动移除资产需另附实验记录。未实际送达时不报告为实收。
-6. 发送内部 main-prompt.md 与完整 request。保留可信发送日志。reply 包括 run_id、task_id、sent_sha256、prompt_sha256、judge。用 prepare.encode 序列化实际发送的任务对象再取 SHA-256，提示按 UTF-8 原文计算。禁止拿预期值补造实收记录。check_reply 核对关联、版本、清单、回传及分母，返回单次结果，不承担批次汇总、语义有效性或平台准出。失败保留原因，不进均值。RC3 验证器只加载与已审计摘要一致的配套代码。
+6. 评测侧后续接入时发送内部 main-prompt.md 与完整 request。保留可信发送日志。reply 包括 run_id、task_id、sent_sha256、prompt_sha256、judge。用 prepare.encode 序列化实际发送的任务对象再取 SHA-256，提示按 UTF-8 原文计算。禁止拿预期值补造实收记录。check_reply 核对关联、版本、清单、回传及分母，返回单次结果，不承担批次汇总、语义有效性或平台准出。失败保留原因，不进均值。RC3 验证器只加载与已审计摘要一致的配套代码。
