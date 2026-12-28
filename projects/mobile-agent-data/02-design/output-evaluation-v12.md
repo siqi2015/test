@@ -2,7 +2,7 @@
 
 [RC2 公开接入指南](v12/V12-public.md) · [评估总架构](evaluation-design.md#evaluation-system) · [交付边界](#scope-by-delivery) · [判据继承](#inheritance) · [FEED 实施说明](output-evaluation-feed.md) · [接入核对](#batch-review)
 
-**当前状态**　已核对[参考快照的两种计分路径](../../agent-evaluation/README.md#snapshot-review)，V12 沿用完整规范的公式，RC2 是内部完整评审稿。未进行实际试评，平台接入与模型效果待验证。本页记录公开设计和新旧规范的衔接。旧的[原型](../06-pilot/README.md)只供排障，[合订工具](v12/README.md)仍生成 RC1。
+**当前状态**　已核对[参考快照的两种计分路径](../../agent-evaluation/README.md#snapshot-review)，V12 沿用完整规范的公式，RC2 是内部完整评审稿。[离线工程与平台反馈](../../agent-evaluation/README.md#platform-readiness)已更新。生成协议与计分范围的差异见[适用性复核](output-evaluation-criteria.md#applicability-review)。真实裁判试评和模型效果仍待验证。本页记录公开设计和新旧规范的衔接。旧的[原型](../06-pilot/README.md)只供排障，[合订工具](v12/README.md)仍生成 RC1。
 
 **版本出处**　V12 的直接基线是 V11-feed（1216 完整规范）。V10 是该规范第二部分回顾的历史基线。V11 原文第 486 行给出版本名，第 529 行和第 581 行起分别说明旧结构和维度变化。配套版本台账第 11 行标注未见独立文件。RC2 保留了这些历史对照，未以 V10 原件作独立核验，使用 V12 无需另找 V10。
 

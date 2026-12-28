@@ -1,6 +1,6 @@
 # Agent 数据研究
 
-工作分支 `research/mobile-agent-data` · [项目进度](projects/mobile-agent-data/README.md) · [待确认问题](projects/mobile-agent-data/README.md#questions) · [讨论记录](projects/mobile-agent-data/README.md#history)
+项目主线 `research/mobile-agent-data` · 评测开发 `eval/v12-feed` · [阶段存档](projects/mobile-agent-data/README.md#checkpoint-1228) · [项目进度](projects/mobile-agent-data/README.md) · [待确认问题](projects/mobile-agent-data/README.md#questions) · [讨论记录](projects/mobile-agent-data/README.md#history)
 
 ## 手机主动服务 Agent
 
