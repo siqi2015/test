@@ -2,6 +2,8 @@
 
 [首版架构](#architecture) · [验收预期](#first-acceptance) · [技术架构三图](../mobile-agent-data/01-overview/agent-system-review/README.md) · [评测总设计](../mobile-agent-data/02-design/evaluation-design.md#evaluation-system) · [分工与边界](../mobile-agent-data/02-design/evaluation-design.md#eval-collaboration)
 
+**[Agent B 接入与首轮试评](rc3/pilot.md)**　新增内部授权稿的离线升级、三类试题制备及模拟验证。平台执行情况待回报。
+
 **[RC3 单任务离线适配](rc3/README.md)**　内部候选稿覆盖按页面区分义务、同卡复用、入口豁免和漏交确认。配套模拟回传及 RC2 一致性检查通过。尚未接入真实裁判。
 
 **[RC2 离线转换与计分核对](rc2/README.md)**　RC2 评审稿已同步并冻结。仅在本方工程分支开发，未改动规范、评分提示或算法。先用 FEED 详情核对最终输出评测，再按需接入轨迹过程和执行效率。各模块独立给出判断和证据，数据治理、训练与业务团队按用途使用。

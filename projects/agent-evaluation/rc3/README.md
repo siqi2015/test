@@ -2,6 +2,8 @@
 
 候选版本。用同一份应评清单制备请求和校验回传。内部完整规范、主提示、计分器与业务规则表独立分发。RC2 保持冻结，不要把两版请求、提示和评分程序混用。无网络调用。
 
+**[Agent B 从这里开始 · 运行文件生成和三题试评](pilot.md)**。已有授权 RC2 完整稿时，使用 upgrade.py 在内网离线生成与既有候选同版的主提示及计分器。三类任务使用 pilot.py 做材料检查，平台负责真实裁判调用。
+
 ## 最短接入路径
 
 使用 Python 3.10+ 与相邻 rc2/requirements.txt 依赖。从包含 rc2、rc3 的目录执行。两个规范路径均指向授权本地副本。
@@ -11,7 +13,7 @@ PYTHONPATH=rc2 RC3_SPEC=/path/to/V12-RC3.md RC2_SPEC=/path/to/RC2.md \
   python3 -m unittest discover -s rc3 -v
 ```
 
-不提供 RC2_SPEC 时跳过两版分数一致性对照。不提供 RC3_SPEC 时只执行制备及拒收检查。完整规范亦可换成配套 score.py。接入程序将 rc2 和 rc3 加入 PYTHONPATH。
+不提供 RC2_SPEC 时跳过依赖母版的重建测试和两版分数一致性对照。不提供 RC3_SPEC 时不执行配套计分测试。完整规范亦可换成配套 score.py。接入程序将 rc2 和 rc3 加入 PYTHONPATH。
 
 ```python
 from adapter import prepare_candidate, check_reply
