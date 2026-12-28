@@ -42,16 +42,21 @@ class Upgrade(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "version control"):
                 upgrade.private_directory(root/"generated")
 
-    @unittest.skipUnless(RC2_SPEC and Path(RC2_SPEC).suffix.lower() == ".md", "need full RC2")
+    @unittest.skipUnless(RC2_SPEC, "need RC2_SPEC")
     def test_runtime_rebuild(self):
+        source = Path(RC2_SPEC)
+        if source.suffix.lower() == ".py":
+            if not (source.parent/"main-prompt.md").is_file():
+                self.skipTest("need matching RC2 main-prompt.md")
+            source = source.parent
         with tempfile.TemporaryDirectory() as name:
             root = Path(name)
             dst = root/"kit"
-            upgrade.build(Path(RC2_SPEC), dst)
+            upgrade.build(source, dst)
             for filename, expected in [("main-prompt.md", PROMPT_SHA), ("score.py", SCORE_SHA)]:
                 self.assertEqual(digest((dst/filename).read_bytes()), expected)
             with self.assertRaises(FileExistsError):
-                upgrade.build(Path(RC2_SPEC), dst)
+                upgrade.build(source, dst)
 
 
 class Pilot(unittest.TestCase):

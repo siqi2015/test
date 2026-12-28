@@ -35,16 +35,16 @@ def read_pair(source):
 
 
 def convert(text, expected, edits, target):
-    # Only the exact RC2 source is accepted. Ranges use original 1-based line
+    # Only the exact pinned source is accepted. Ranges use original 1-based line
     # numbers, inclusive. An empty range inserts before its start line.
     if digest(text) != expected:
-        raise ValueError("RC2 source mismatch")
+        raise ValueError("source mismatch")
     lines = text.splitlines()
     for first, last, replacement in reversed(edits):
-        lines[first-1:last] = replacement.splitlines()
+        lines[first-1:last] = replacement.split("\n") if replacement else []
     result = "\n".join(lines) + "\n"
     if digest(result) != target:
-        raise ValueError("RC3 build mismatch")
+        raise ValueError("build mismatch")
     return result
 
 
@@ -116,12 +116,14 @@ def private_directory(dest):
     dest.mkdir(mode=0o700, exist_ok=False)
 
 
-def build(source, dest):
-    prompt, score = read_pair(source)
-    upgraded = {
+def rc3_files(prompt, score):
+    return {
         "main-prompt.md": convert(prompt, RC2_PROMPT, PROMPT_EDITS, RC3_PROMPT),
         "score.py": convert(score, RC2_SCORE, SCORE_EDITS, RC3_SCORE),
     }
+
+
+def write_runtime(dest, upgraded):
     private_directory(dest)
     for name, data in upgraded.items():
         with (dest / name).open("xb") as out:
@@ -129,6 +131,10 @@ def build(source, dest):
     hashes = "".join(f"{digest(data)}  {name}\n" for name, data in upgraded.items())
     (dest / "SHA256SUMS").write_bytes(hashes.encode("ascii"))
     return hashes
+
+
+def build(source, dest):
+    return write_runtime(dest, rc3_files(*read_pair(source)))
 
 
 if __name__ == "__main__":

@@ -8,7 +8,9 @@
 
 <a name="test-v3-next"></a>
 
-### test_v3 下一轮 · 核实试评样例
+### test_v3 首轮样例已反馈 · 以下为前轮留档
+
+本轮只执行[配套文件重建与已制备副本模拟检查](../../agent-evaluation/rc3/pilot.md#resume)，无需重复开展已完成的样例核查。
 
 执行命令、回传要求与证据表统一见[三题试评指令](../../agent-evaluation/rc3/pilot.md)。以下保留样例核对要点。
 
