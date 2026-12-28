@@ -2,6 +2,8 @@
 
 [首版架构](#architecture) · [验收预期](#first-acceptance) · [技术架构三图](../mobile-agent-data/01-overview/agent-system-review/README.md) · [评测总设计](../mobile-agent-data/02-design/evaluation-design.md#evaluation-system) · [分工与边界](../mobile-agent-data/02-design/evaluation-design.md#eval-collaboration)
 
+**[内部仓候选交付与终审](rc3/pilot.md#internal-handoff)**　建议以评测侧可读取的内部仓固定提交为统一入口。已在本地核验交接材料，尚待 Agent B 集成与独立终审。
+
 **[RC3 数据侧 mock 验收通过](#mock-acceptance)**　[离线复现与交接](rc3/pilot.md)已就绪。评测侧自行选择模型和接口，负责真实调用。
 
 **[RC3 单任务离线适配](rc3/README.md)**　内部候选稿覆盖按页面区分义务、同卡复用、入口豁免和漏交确认。配套模拟回传及 RC2 一致性检查通过。尚未接入真实裁判。
