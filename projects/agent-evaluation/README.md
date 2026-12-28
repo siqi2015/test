@@ -2,7 +2,7 @@
 
 [首版架构](#architecture) · [验收预期](#first-acceptance) · [技术架构三图](../mobile-agent-data/01-overview/agent-system-review/README.md) · [评测总设计](../mobile-agent-data/02-design/evaluation-design.md#evaluation-system) · [分工与边界](../mobile-agent-data/02-design/evaluation-design.md#eval-collaboration)
 
-**[内部仓候选交付与终审](rc3/pilot.md#internal-handoff)**　脱敏候选包已独立复跑，离线示例和现有测试通过。补测发现诊断标记、策略传递、详情证据和异常处理存在缺口。内部维护方修订并回归后推送候选分支，完整规范仍待入内部仓。
+**[内部工程候选版已推送](rc3/pilot.md#handoff-status)**　按 Agent B 最终回执，六项修订已完成，平台离线 mock 与项目回归通过。可交评测侧联调。完整规范正文仍待内部同步，未正式发布。
 
 **[RC3 数据侧 mock 验收通过](#mock-acceptance)**　[离线复现与交接](rc3/pilot.md)已就绪。评测侧自行选择模型和接口，负责真实调用。
 
