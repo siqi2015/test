@@ -4,6 +4,19 @@
 
 **应用顺序**　先确认样本与监督范围，再判断过程是否值得示范，最终用独立开发任务验证数据集收益。缺可靠结果时不能直接套用成功池过滤，单题单轨迹无法做同题择优。学生 NLL 只描述适配或难度，改动工具动作后要取得相应反馈。下文是方法适用性分析，未复现论文或验证本地收益。
 
+<a name="service-evidence"></a>
+
+## 个人 Agent 过程判据的依据与边界（2026-12-28）
+
+以下为论文和官方仓库核读，未复现实验。[关键决策表](../02-design/evaluation-design.md#service-decisions)是面向本项目的归纳，五个维度的充分性仍待案例检验。
+
+| 原始依据 | 用于解决什么问题 | 迁移限制 |
+| --- | --- | --- |
+| [Proactive Agent 附录 C.5](https://arxiv.org/pdf/2410.12361)及[官方评测说明](https://github.com/thunlp/ProactiveAgent) | 同时考虑主动提出帮助和不介入的机会，检查漏掉需求和打扰 | 论文评测依赖需求或接受判断。现有非空样本不能估计静默质量，未点击不代表拒绝 |
+| [LongMemEval](https://arxiv.org/pdf/2410.10813)、[LongMemEval-V2](https://github.com/xiaowu0162/LongMemEval-V2) 与 [PrefEval 表 1](https://arxiv.org/pdf/2502.09597) | 检查信息更新、动态状态、错误前提、偏好误用和无依据推断 | 记忆问答与偏好遵循不能替代主动服务价值判断。检索到和改变行动分别核实 |
+| [τ-bench 的 Reward 定义及限制](https://arxiv.org/pdf/2406.12045)与 [AgentDojo 的 Utility Under Attack](https://arxiv.org/pdf/2406.13352) | 任务结果可以正确但缺授权，过程需独立查权限与额外副作用 | 这些环境可读终态或有专门验证器。本项目缺少的外部结果保留未知，不能因无记录推定没有副作用 |
+| [AI Agents That Matter](https://arxiv.org/abs/2407.01502) | 在相同用途和质量条件下比较成本 | 无法从轮数单独推算时延，未核业务时限前不设统一阈值 |
+
 <a name="evidence"></a>
 
 ## 9. 现网推荐任务的证据复核（2026-12-18）
