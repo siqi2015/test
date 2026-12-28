@@ -2,7 +2,7 @@
 
 [首版架构](#architecture) · [验收预期](#first-acceptance) · [技术架构三图](../mobile-agent-data/01-overview/agent-system-review/README.md) · [评测总设计](../mobile-agent-data/02-design/evaluation-design.md#evaluation-system) · [分工与边界](../mobile-agent-data/02-design/evaluation-design.md#eval-collaboration)
 
-**[内部工程候选版已推送](rc3/pilot.md#handoff-status)**　按 Agent B 最终回执，六项修订已完成，平台离线 mock 与项目回归通过。可交评测侧联调。完整规范原件已核对，待内部仓补交和远端核验。尚未正式发布。
+**[内部工程候选版已推送](rc3/pilot.md#handoff-status)**　按 Agent B 最终回执，六项修订已完成，平台离线 mock 与项目回归通过。可交评测侧联调。据补交回执，完整规范已入内部候选分支，摘要与核定原件一致。尚未正式发布。
 
 **[RC3 数据侧 mock 验收通过](#mock-acceptance)**　[离线复现与交接](rc3/pilot.md)已就绪。评测侧自行选择模型和接口，负责真实调用。
 
