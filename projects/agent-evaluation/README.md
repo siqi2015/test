@@ -118,6 +118,8 @@ flowchart TB
 
 <a name="trial-plan"></a>
 
+**数据接入方向（2026-12-28）。** 从[现有 test 题单与运行资产](../mobile-agent-data/01-overview/data-governance.md#test-assets)按需构造评测副本。`tasks.jsonl`、`assets.jsonl` 和 `detailContent` 属于评测转换产物。实际平台映射和跨运行隔离由 [Agent B 后续核对](../mobile-agent-data/02-design/governance-handoff.md#test-handoff)。
+
 ### 首轮试用计划和进度
 
 **目标是交给评测同事一组可直接试跑的真实任务，并能从报告查回裁判实际收到的同卡正文。** 先用获准的历史输出核对工程链路。冻结 RC2，沿用现有评测 Agent。步骤 1a 的本地实现和[样例核对](../mobile-agent-data/02-design/output-evaluation-feed.md#html-review)已完成，步骤 1b 已有[平台回报](#platform-readiness)。步骤 2 仅在联调条件下通过，正式整组对照和模型试跑待执行。

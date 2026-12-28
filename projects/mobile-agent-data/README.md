@@ -2,7 +2,7 @@
 
 [三张技术架构图](01-overview/agent-system-review/README.md) · [待确认问题](#questions) · [最近调整](#history) · [历史归档](05-archive/README.md)
 
-**当前优先推进评测工程化。** 工程和数据审查已收到反馈。评测侧近期目标是[用一组真实任务试跑冻结的 V12](../agent-evaluation/README.md#trial-plan)，核实同卡详情送达与计分。数据治理侧仍保留冻结输入、复现选样和核对训练消费的目标。V12 RC2 已同步评审并冻结。FEED 主评测只评文字及语义结构，视觉质量与图文一致性留作后续专项候选。[离线转换与计分核对](../agent-evaluation/rc2/README.md)已可运行，[首版架构和试用条件](../agent-evaluation/README.md#architecture)已整理。据项目负责人说明，评测侧由 Agent 遵循完整规范执行。[自主评测项目](../agent-evaluation/README.md)与[脱敏参考目录](https://github.com/siqi2015/test/tree/reference/eval/snapshot)已分开建立。按[协作分工](02-design/evaluation-design.md#eval-collaboration)，Agent B 在指定内部仓实现完整系统。公开仓维护可公开的设计和工具，旧版实现只读。已完成[首份参考快照核对](../agent-evaluation/README.md#snapshot-review)，已核对[完整规范的执行说明](02-design/output-evaluation-v12.md#handoff)和离线输入状态。[Agent B 已核对整组样例](03-statistics/feed-evidence-prompt.md#asset-check)。[离线解析与样例对照](02-design/output-evaluation-feed.md#html-review)已完成，视觉缺口单列。[平台转换已反馈](../agent-evaluation/README.md#platform-readiness)，整组对照仅在假设逐卡展示时通过。[专项审查已反馈](02-design/output-evaluation-criteria.md#applicability-review)，生成时的卡级义务与原计分范围存在错位。正式请求仍待核实当版展示规则，尚未试评。平台接入、质量过滤收益和上线指标均待验证。
+**当前优先推进评测工程化。** 工程和数据审查已收到反馈。Agent B 在平台产出 SFT 和 test 集，优先[由评测侧适配现有存储](01-overview/data-governance.md#test-assets)。评测侧近期目标是[用一组真实任务试跑冻结的 V12](../agent-evaluation/README.md#trial-plan)，核实同卡详情送达与计分。数据治理侧仍保留冻结输入、复现选样和核对训练消费的目标。V12 RC2 已同步评审并冻结。FEED 主评测只评文字及语义结构，视觉质量与图文一致性留作后续专项候选。[离线转换与计分核对](../agent-evaluation/rc2/README.md)已可运行，[首版架构和试用条件](../agent-evaluation/README.md#architecture)已整理。据项目负责人说明，评测侧由 Agent 遵循完整规范执行。[自主评测项目](../agent-evaluation/README.md)与[脱敏参考目录](https://github.com/siqi2015/test/tree/reference/eval/snapshot)已分开建立。按[协作分工](02-design/evaluation-design.md#eval-collaboration)，Agent B 在指定内部仓实现完整系统。公开仓维护可公开的设计和工具，旧版实现只读。已完成[首份参考快照核对](../agent-evaluation/README.md#snapshot-review)，已核对[完整规范的执行说明](02-design/output-evaluation-v12.md#handoff)和离线输入状态。[Agent B 已核对整组样例](03-statistics/feed-evidence-prompt.md#asset-check)。[离线解析与样例对照](02-design/output-evaluation-feed.md#html-review)已完成，视觉缺口单列。[平台转换已反馈](../agent-evaluation/README.md#platform-readiness)，整组对照仅在假设逐卡展示时通过。[专项审查已反馈](02-design/output-evaluation-criteria.md#applicability-review)，生成时的卡级义务与原计分范围存在错位。正式请求仍待核实当版展示规则，尚未试评。平台接入、质量过滤收益和上线指标均待验证。
 
 <a name="evaluation-map"></a>
 <a name="evaluation-meeting"></a>
@@ -38,7 +38,7 @@
 | 4 | 训练消费 | 作业实际读了哪些版本？模板、截断、打包和 mask 如何影响有效监督？开发与验收如何隔离？ |
 | 5 | 运行条件 | 如何在只读输入上试算、独立审计、审批发布并回滚？ |
 | 6 | 工程集成 | 能否跨进程复选、按需物化并对照训练派生版？现有脚本与流水线的接口待实测。 |
-| 7 | 图片与 HTML | 能否在有效期内留存授权证据，核实重试覆盖、同版绑定、实际送评及客户端呈现？ |
+| 7 | 图片与 HTML | 现有 test 题单与各次模型输出如何关联？哪些资产在运行起点可见，哪些只供事后评测？能否在有效期内留存授权证据，核实重试覆盖、同版绑定、实际送评及客户端呈现？ |
 | 8 | Agent 权限 | 分析与策略 Agent 各能读取什么、试算哪些参数、使用多少预算，谁审批？ |
 | 9 | 评估联用 | 内部适配已有本地实现。已核生成协议区分卡型，入口原始输出无独立正文。实际展示是否按卡消费？如何核对既有计分与按交付义务统计的差异？能否在同组仅摘要和含详情对照中回查同卡输入、判断理由和独立正文分？如何稳定映射上下文？静态副本的步骤归属已核。平台报告已核本任务原卡绑定，其他页型如何验证正文完整性？哪些图形关系需要后续多模态核验？如何识别承载关键信息的图片？哪些场景必须交付详情，哪些历史任务能同口径比较？实际评测是否汇总正文分、混排展示是否逐条对齐？后续模型比较采用哪些新运行？评测侧能否读取已绑定的详情？判分模型最终能否读到本次同卡的完整详情？A/B/C 的关联键、责任方与重算范围是什么？如何区分可见窗口和完整运行，确定时限、资源口径和缺证报告？ |
 
@@ -76,5 +76,6 @@
 | 2026-12-26，明确内部实现位置 | 负责人指定 Agent B 完整系统开发仓，已在其中单独存放旧版完整实现 | 将平台适配归入内部开发，公开仓提供通用工具和契约。更新 1B 指令 | 内部地址只在私有交接说明中维护，未访问内部仓或推送 |
 | 2026-12-26，平台转换回报 | Agent B 实施报告与适配文档，对照冻结规范和计分逻辑 | 平台已验证条件性回填与差分。先核引导语展示范围，区分条目缺失计零与详情质量 | 正式请求仍被拦截，未运行模型，保留解析缺口和原评分规则 |
 | 2026-12-26，适用性专项审查 | Agent B 审查报告与本地冻结规则复核 | 分开引导语作用域、逐卡生成义务与展示证据。建议保留原分并独立核对适用条目，区分任务和条目加权 | 未重跑平台，未修改规范或代码。诊断对照与标准汇总分开 |
+| 2026-12-28，test 集与评测分工 | 负责人确认 Agent B 负责平台 SFT 和 test 生产，偏好消费侧适配 | 复用现有存储，先分开题目、运行产物与评测副本。C、G 的适用性按本次输出判断 | 已写入治理和评测设计及平台交接建议。实际映射与跨运行隔离待核，不改冻结版本 |
 
 同一主题更新主文档，本页只维护当前状态、第 9 节问题和第 10 节变更依据。跨阶段记录转入归档。遵循[研究工作规范](../../skills/agent-research-workflow/SKILL.md)。原始数据、内部完整规范和运行记录留在授权环境。
