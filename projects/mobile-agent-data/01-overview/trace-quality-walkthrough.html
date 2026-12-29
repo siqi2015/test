@@ -1,0 +1,367 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>一条 Trace，怎样成为训练样本？</title>
+<style>
+*{box-sizing:border-box}html{scroll-padding-top:76px}body{margin:0;color:#203548;background:#f3f6f8;font:16px/1.85 system-ui,"Microsoft Yahei",sans-serif}main,nav div,header div{width:min(1040px,94%);margin:auto}header{background:linear-gradient(120deg,#10243d,#105453);color:white;padding:40px 0 24px}header b{color:#8de4cf;letter-spacing:3px;font-size:13px}h1{font-size:clamp(27px,4vw,44px);line-height:1.35;margin:14px 0}header p{margin:6px 0}header blockquote{background:#ffffff0d;color:#d4e6e9;font-size:14px}nav{position:sticky;top:0;background:white;border-bottom:1px solid #d9e4e9;z-index:2}nav div{display:flex;overflow:auto;justify-content:space-between}a{color:#136861;text-decoration:none;padding:12px;font-size:14px;font-weight:650;white-space:nowrap}a:hover{background:#eff8f7}section{margin:24px auto;padding:clamp(16px,4vw,43px);border:1px solid #dfe8eb;border-radius:14px;background:white}section>:last-child{margin-bottom:0}h2{margin:0 0 18px;display:flex;gap:12px;align-items:baseline;line-height:1.42;font-size:clamp(20px,3vw,27px)}small{color:#128478;font:600 19px monospace}h3{margin:30px 0 8px;color:#146860}blockquote{border-left:3px solid #45bba5;background:#edf8f6;margin:18px 0;padding:8px 18px}blockquote p{margin:4px 0}.tbl{overflow:auto;margin:18px 0}table{width:100%;border-collapse:collapse;font-size:15px;min-width:540px}th,td{padding:10px 13px;text-align:left;border-bottom:1px solid #dce6ea;vertical-align:top}th{background:#20394c;color:white}td:first-child{font-weight:600}tr:nth-child(even){background:#f5f8fa}pre{padding:18px;background:#132b3b;color:#d8f6ec;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}figure{margin:20px 0;padding:17px;border:1px solid #dbe8ec;background:#fafcfd;border-radius:12px}.lane{--fg:#106659;--bg:#dff4ee}.lane:nth-child(2){--fg:#854813;--bg:#fff0d8}.lane:nth-child(3){--fg:#275784;--bg:#e4effc}.lane+.lane{margin-top:18px}.lane b{font-size:14px;color:var(--fg)}.path{display:flex;gap:24px;margin-top:6px}.path span{position:relative;flex:1;background:var(--bg);color:var(--fg);padding:12px 6px;border-radius:7px;text-align:center;font-size:14px;display:grid;place-items:center;font-weight:600}.path span+span:before{content:'→';position:absolute;left:-20px;color:#647e8d;font-size:17px}
+@media(max-width:760px){.path{flex-direction:column;gap:19px}.path span{padding:7px}.path span+span:before{content:'↓';left:48%;top:-23px}body{font-size:15px}.tbl:before{content:'左右滑动查看表格';font-size:12px;color:#60778d}}
+@media print{body{background:white;font-size:11pt}nav{display:none}section{border:none;margin:0;padding:14px 0}header{padding:16px}figure,tr,blockquote,pre{break-inside:avoid}h2,h3{break-after:avoid}*{print-color-adjust:exact}.tbl{overflow:visible}.tbl:before{display:none}.path{flex-direction:row;gap:12px}.path span+span:before{content:''}}
+</style><body><header><div><b>移动智能体　 /　 训练数据实践手册</b><h1 id="一条-trace怎样成为训练样本">一条 Trace，怎样成为训练样本？</h1>
+<p>从一次首页主动推荐出发，看懂工具解析、过程评估和训练数据筛选。</p>
+<blockquote>
+<p><strong>阅读说明</strong>　2026-12-29 更新。先看当前实现与验证边界，再用脱敏路径和构造案例讲解流程。</p>
+</blockquote>
+</div></header><nav><div><a href="#current">当前结论</a><a href="#s01">01 案例</a><a href="#s02">02 数据</a><a href="#s03">03 纠错</a><a href="#s04">04 语义</a><a href="#s05">05 标签</a><a href="#s06">06 选样</a><a href="#s07">07 治理</a></div></nav><main><section id="current"><h2>当前实现与结论</h2><blockquote>
+<p><strong>一分钟讲清楚</strong>　我们想从 DeepSeek V4 的真实执行记录中，为 Qwen3.8 27B 挑出值得学习的决策。平台已经能离线还原工具动作和返回，并用训练模板核对哪些动作会参与监督。首轮只尝试排除已确认的无效重复搜索，复核后没有样本满足条件，训练名单保持原样。接下来先确认长样本中的任务条件还看得见，再验证能否挑出更好的示范。</p>
+</blockquote><figure><div class="lane"><b>平台已做离线检查</b><div class="path"><span>历史与动作</span><span>反馈与修正</span><span>监督位置</span><span>规则试算</span></div></div><div class="lane"><b>待验证的选样实验</b><div class="path"><span>同层候选</span><span>正例优先</span><span>覆盖对照</span><span>学生收益</span></div></div></figure>
+<h3 id="已验证到哪一步">已验证到哪一步？</h3>
+<div class="tbl"><table>
+<thead>
+<tr class="header">
+<th>环节</th>
+<th>已完成的工作</th>
+<th>还不能下的结论</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>还原执行过程</td>
+<td>从 stop 请求保留的历史中，定位执行动作、已见反馈、后续修正和交付引用</td>
+<td>日志缺尾、窗口截断或继承产物都可能导致证据不全。stop 不证明任务成功</td>
+</tr>
+<tr class="even">
+<td>核对监督</td>
+<td>平台离线重放训练模板，分开统计历史思考、正文、工具调用、最终思考、卡片与模板位置</td>
+<td>标签数描述训练目标的规模。实际打包、损失和梯度需要作业证据</td>
+</tr>
+<tr class="odd">
+<td>试算过滤</td>
+<td>脚本找候选，结合当时条件复核。相同检索中看到了恢复尝试和动态参数误报</td>
+<td>零替换仅适用于本批次、这条规则及其召回范围。其他语义问题仍可能存在</td>
+</tr>
+<tr class="even">
+<td>选择示范</td>
+<td>已有定向案例，补位排序用构造数据检查过</td>
+<td>未在真实候选池比较选样策略，未开展批量 AI 评审或学生训练对照</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="为什么保留看起来重复的动作">为什么保留看起来重复的动作？</h3>
+<p>以一次脱敏走查为例。首次检索混入了往年的价格资料，助手识别出年份不符，加上目标年份再查，最后采用当期资料。两份资料里的价格恰好相同。只比数字会错过这个动作的价值。真正要核对的是助手何时发现时效缺口、怎样调整查询，以及交付采用了哪一期资料。</p>
+<p>这个例子也说明要区分三个问题。教师当时能否看到旧日期？学生在学习第二次查询之前还能否看到该日期？这类判断在训练集中是否已经充分覆盖？它们分别决定过程评价、监督适配和数据集取舍。</p>
+<h3 id="两类任务为什么要分开看">两类任务，为什么要分开看？</h3>
+<div class="tbl"><table>
+<thead>
+<tr class="header">
+<th>场景</th>
+<th>本批次重放观察</th>
+<th>下一步怎样验证</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>home</td>
+<td>监督更多落在历史思考和工具动作。长轮常包含脚本与产物构建</td>
+<td>核对左截断后任务规则、工具定义与关键反馈是否保留。当前同版无未选补位池，不跨场景补位</td>
+</tr>
+<tr class="even">
+<td>space</td>
+<td>监督更多集中在最终轮。短链也可能在最后完成多项条件取舍</td>
+<td>先复核未选池的训练准入，再看用户约束是否改变选题、排除或交付。只看到主题相似时留作未知</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>后续试验建议</strong>　负向过滤和正向选择分开验证。即使没有确认负例，也可以在同层合格候选中另建等预算模拟子集，对比随机抽取和正例优先。出现多类可复核示范后，再比较行为覆盖。保留原名单和独立测试集，学生收益由训练后的独立任务验证。</p>
+<p><strong>下文怎样读</strong>　01–06 用教学案例讲取证与选样，07 说明治理和评估的分工。案例中的样本字母、示意判断和处置均不对应正式名单。</p>
+</section><section id="s01"><h2><small>01</small>短轨迹一定更值得学吗？</h2>
+<p>假设我们要从 DeepSeek V4 的执行记录里，给 Qwen3.8 27B 挑选主动推荐示范。手里有两条首页任务记录，都交付了卡片。一条搜索多次，还报过错。另一条很快交了更多卡片。选哪条？</p>
+<figure><div class="lane"><b>B  自主生成</b><div class="path"><span>理解需求</span><span>检索记忆</span><span>修正路径</span><span>筛选资料</span><span>制作并自检</span><span>交付卡片</span></div></div><div class="lane"><b>C  读取已有产物</b><div class="path"><span>读取规则</span><span>检查目录</span><span>发现旧产物</span><span>核对格式</span><span>回读交付</span></div></div></figure>
+
+<p><strong>走查 B</strong>　多轮搜索中有排除过期资料、避开重复推荐角度和检查产物的行为。模型展示了如何从用户线索走到推荐，也暴露出初次调用路径错误。两者都要记。</p>
+<p><strong>走查 C</strong>　回读内容与终态相符。已有线索支持它可能在延续同题的上次尝试，继承权限还需核实。若任务允许续跑，这可能很高效。若想教学生从头生成，这段记录展示的步骤就不够。</p>
+<p><strong>选样原则</strong>　先说清希望学生学会什么。在任务难度、证据充分性和交付质量可比时，再优先选择成本更低的示范。两条走查来自不同任务，不能据此计算谁更高效。</p>
+</section><section id="s02"><h2><small>02</small>把一行数据拆开看</h2>
+<p><strong>教学情境</strong>　用户最近开始自己带午饭，希望控制开销，一次准备三天。之前已经推荐过便当做法。这次 Agent 想推荐一份低成本食材替换清单，附上价格和保存建议。</p>
+<p>一条训练记录可以包含很多历史决策。当前 SFT 方案选取 stop 帧并保留可见历史。stop 只表示这次响应如何结束，不能证明任务已经完成。窗口若有截断，只对看得见的部分下结论。</p>
+<p>下面是教学用的字段缩写。平台原行只读，工具定义和原始消息保留在原处。</p>
+<pre class="json"><code>{
+  &quot;id&quot;: &quot;demo&quot;,
+  &quot;messages&quot;: [
+    {&quot;role&quot;:&quot;user&quot;,&quot;content&quot;:&quot;近期在准备工作餐，想节省开支&quot;},
+    {&quot;role&quot;:&quot;assistant&quot;,&quot;tool_calls&quot;:[
+      {&quot;id&quot;:&quot;a&quot;,&quot;function&quot;:{&quot;name&quot;:&quot;exec&quot;,&quot;arguments&quot;:&quot;目录甲，查询备餐习惯&quot;}},
+      {&quot;id&quot;:&quot;b&quot;,&quot;function&quot;:{&quot;name&quot;:&quot;exec&quot;,&quot;arguments&quot;:&quot;目录甲，查询其他事项&quot;}}
+    ]},
+    {&quot;role&quot;:&quot;tool&quot;,&quot;tool_call_id&quot;:&quot;a&quot;,&quot;content&quot;:&quot;无法打开脚本&quot;},
+    {&quot;role&quot;:&quot;tool&quot;,&quot;tool_call_id&quot;:&quot;b&quot;,&quot;content&quot;:&quot;无法打开脚本&quot;}
+  ]
+}</code></pre>
+<p><strong>脚本先做四件事</strong>　按消息顺序定位决策，按调用 ID 配对返回，按目录、入口和参数识别操作，再记录执行阶段和证据位置。一个 exec 可以包含多个操作。读脚本源码和运行脚本要分开。命令只做静态解析，不执行历史脚本。</p>
+<div class="tbl"><table>
+<thead>
+<tr class="header">
+<th>位置</th>
+<th>还原出的操作</th>
+<th>能确认什么</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>第 3 轮，调用 a</td>
+<td>在目录甲启动检索</td>
+<td>脚本没打开。后面依赖它的查询被跳过</td>
+</tr>
+<tr class="even">
+<td>第 3 轮，调用 b</td>
+<td>同批启动另一查询</td>
+<td>也在启动阶段失败。两次调用间没有新决策</td>
+</tr>
+<tr class="odd">
+<td>第 4 轮</td>
+<td>换到目录乙，重发原查询</td>
+<td>有结果，确认这个查询恢复</td>
+</tr>
+<tr class="even">
+<td>后续搜索</td>
+<td>换日期条件查找近期资料</td>
+<td>可比较来源日期和内容增量</td>
+</tr>
+<tr class="odd">
+<td>生成详情页</td>
+<td>收到后台启动通知</td>
+<td>尚不能确认生成完成</td>
+</tr>
+<tr class="even">
+<td>查询后台结果</td>
+<td>对应会话返回完成信息</td>
+<td>还需按对象核对产物</td>
+</tr>
+<tr class="odd">
+<td>最终交付</td>
+<td>回读并输出卡片</td>
+<td>可交给 V12 检查卡片及详情页</td>
+</tr>
+</tbody>
+</table></div>
+<p>这张事件表依照走查简化，省略了中间步骤。正式使用时保留原始消息位置，不能把不同运行拼成一条轨迹。</p>
+</section><section id="s03"><h2><small>03</small>看懂两次报错背后的区别</h2>
+<figure><div class="lane"><b>实际走查  同一批发起</b><div class="path"><span>查询一失败 ＋ 查询二失败</span><span>收到两条反馈</span><span>换目录再查</span><span>原查询恢复</span></div></div><div class="lane"><b>假设对照  已收到拒绝</b><div class="path"><span>第一次失败</span><span>确认限制仍在</span><span>原样再发</span><span>再次失败</span><span>最终修正</span></div></div></figure>
+
+<p>上面两条路径都可以出现两次报错、最后成功。第一条只有一次看到错误后重新选择的机会，模型及时修正了。第二条中，若确认模型主动重发、同一目标仍受相同限制且无许可例外，原样重发才是需要复核的不良示范。</p>
+<div class="tbl"><table>
+<thead>
+<tr class="header">
+<th>分开问三个问题</th>
+<th>第一条路径的判断</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>初次错误能否避免？</td>
+<td>先看当时可用的入口说明，证据不足时留未知</td>
+</tr>
+<tr class="even">
+<td>看到错误后做对了什么？</td>
+<td>改变了导致失败的目录条件</td>
+</tr>
+<tr class="odd">
+<td>最后恢复了什么？</td>
+<td>原查询有返回，其他改写后的查询另核</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>一个容易漏掉的情形</strong>　先检查目录是合理诊断。诊断后仍在已确认无效的位置重试，后一步仍可能错。分别标出两个动作，同一反馈机会只计一次。后面成功也保留前面的判断。</p>
+</section><section id="s04"><h2><small>04</small>哪些交给脚本，哪些交给 AI？</h2>
+<p>脚本先整理能核对的事实。语义有歧义时，只取与该判断相关的上下文交给评审模型。以下三项展示未来可以怎样扩展，尚未作为正式过滤规则。</p>
+<h3 id="记忆使用-看用户条件有没有影响选择">记忆使用　看用户条件有没有影响选择</h3>
+<p>假设用户强调预算和三天备餐。Agent 查过记忆，随后推荐昂贵餐厅，仍可能忽略了需求。另一条轨迹没有检索，却从初始画像读到相同信息，生成了经济型便当方案，也可能表现很好。</p>
+<p><strong>给评审模型的示例问题</strong></p>
+<blockquote>
+<p>请列出当时可见且与本次选题有关的用户条件。逐条指出后续搜索或推荐如何体现、违背这些条件，引用消息位置。证据不足时返回 unknown。若初始输入已有该信息，单独说明能否证明本次检索带来了新增信息。</p>
+</blockquote>
+<p>可以支持的判断是“预算体现在低价替代方案里”。仅凭输出相关，无法证明模型依赖了某一次记忆检索。模型写出的推理文字也只能作为辅助线索。</p>
+<h3 id="搜索效率-看多花的轮次换来了什么">搜索效率　看多花的轮次换来了什么</h3>
+<div class="tbl"><table>
+<thead>
+<tr class="header">
+<th>搜索</th>
+<th>路径甲</th>
+<th>路径乙</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>第一次</td>
+<td>查菜价，结果已过期</td>
+<td>查菜价，得到本周资料</td>
+</tr>
+<tr class="even">
+<td>第二次</td>
+<td>限定本周，获得可用报价</td>
+<td>换个说法，返回相同来源</td>
+</tr>
+<tr class="odd">
+<td>第三次</td>
+<td>查冷藏时间，补上保存依据</td>
+<td>再换说法，仍是相同报价</td>
+</tr>
+</tbody>
+</table></div>
+<p>脚本比较查询、日期、链接和结果重合度。AI 复核是否补了缺失条件、核对了冲突或提供了独立来源。路径乙值得回查。若确有交叉验证需求，重复主题也可能合理。不能仅凭搜索次数删样本。</p>
+<h3 id="事实依据-从-html-里的一句话往回查">事实依据　从 HTML 里的一句话往回查</h3>
+<p>假设详情页写着“本周西红柿每斤 2.5 元，比上周下降 20%”。已找到的网页给出了去年同期每斤 2.5 元，没有周环比数据。</p>
+<p>脚本提取商品、时间、单位、价格和引用位置。评审模型核对口径是否一致，并检查是否还有其他可见依据。旧资料无法支持本周报价，降幅暂未找到来源。缺证和已有权威资料明确反驳应分开记录。</p>
+<p>V12 看用户最终收到的卡片和详情页。过程评估沿着搜索结果、选材、成稿逐项回查，定位最早能观察到的偏差。只有同一次运行、同一对象和版本才能直接联查。</p>
+</section><section id="s05"><h2><small>05</small>一份看得懂的评估记录</h2>
+<p><strong>模拟结果</strong>　下表演示同一样本如何同时留下正面证据、缺口与复核任务。它没有给真实样本打分。</p>
+<div class="tbl"><table>
+<thead>
+<tr class="header">
+<th>检查项</th>
+<th>状态</th>
+<th>证据或原因</th>
+<th>方法</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>用户条件是否得到体现</td>
+<td>通过</td>
+<td>搜索低价食材并考虑保存时间</td>
+<td>语义复核</td>
+</tr>
+<tr class="even">
+<td>初次入口是否选错且可避免</td>
+<td>未知</td>
+<td>缺少当时入口约定</td>
+<td>脚本与规则</td>
+</tr>
+<tr class="odd">
+<td>同批报错是否为连续重试</td>
+<td>不适用</td>
+<td>两次请求同时发出</td>
+<td>脚本</td>
+</tr>
+<tr class="even">
+<td>收到反馈后是否修正</td>
+<td>通过</td>
+<td>改目录，原查询恢复</td>
+<td>脚本与规则</td>
+</tr>
+<tr class="odd">
+<td>近似搜索是否多余</td>
+<td>未知</td>
+<td>需核对是否独立验证</td>
+<td>脚本提名、语义复核</td>
+</tr>
+<tr class="even">
+<td>价格声明是否成立</td>
+<td>未评估</td>
+<td>尚未运行对应检查</td>
+<td>待查</td>
+</tr>
+</tbody>
+</table></div>
+<p>若某次重发满足明确拒绝、条件不变和无例外等条件，复核后才记失败。未知表示检查过但证据不够。未评估表示还没检查。单项通过不能推断整条优质。</p>
+<p>评估旁表保留样本键、快照、动作位置、检查版本、状态、证据引用和恢复结果。一个样本可以有多条判断。改配方时复用这些记录，原始训练行保持不变。</p>
+</section><section id="s06"><h2><small>06</small>标签怎样影响训练名单？</h2>
+<p>假设本轮目标是训练自主执行能力。以下六条均为虚构的选样演示。</p>
+<div class="tbl"><table>
+<thead>
+<tr class="header">
+<th>样本</th>
+<th>轮次</th>
+<th>过程与交付</th>
+<th>可能的处置</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A</td>
+<td>12</td>
+<td>证据充分，执行有效</td>
+<td>优先保留</td>
+</tr>
+<tr class="even">
+<td>B</td>
+<td>34</td>
+<td>复杂任务，包含有效恢复</td>
+<td>保留复杂能力示范</td>
+</tr>
+<tr class="odd">
+<td>C</td>
+<td>9</td>
+<td>复用成品，继承条件未知</td>
+<td>单列核查，不当作从头生成示范</td>
+</tr>
+<tr class="even">
+<td>D</td>
+<td>28</td>
+<td>已确认多次无效重试</td>
+<td>查错误动作是否参与训练</td>
+</tr>
+<tr class="odd">
+<td>E</td>
+<td>15</td>
+<td>关键声明与权威资料矛盾</td>
+<td>复核后排除错误交付示范</td>
+</tr>
+<tr class="even">
+<td>F</td>
+<td>18</td>
+<td>搜索相近，结果可靠</td>
+<td>核实冗余及替代数据后决定</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="同一条-d-为什么可能有两种处理">同一条 D 为什么可能有两种处理？</h3>
+<p>当前训练说明及离线编码重放对应下方第二种情况。选最后一次请求决定保留哪一行，mask 决定行内哪些位置作为预测目标。工具返回作为上下文，保留下来的历史 Assistant 思考、正文、工具调用和终态可参与监督。</p>
+<figure><div class="lane"><b>仅监督终态</b><div class="path"><span>错误重试留在上下文</span><span>过程问题保留诊断</span><span>单独检查最终交付</span></div></div><div class="lane"><b>历史动作也受监督</b><div class="path"><span>定位错误动作</span><span>核对实际计损位置</span><span>评估替换代价</span><span>生成候选名单</span></div></div></figure>
+
+<p>若错误动作之后还有优秀的纠错步骤，整行删除会同时失去好的示范。若直接删掉中间调用，后面的工具返回可能失去来源。首轮保留原始链路，按同场景找替代样本，监督范围未确认时维持基线。</p>
+</section><section id="s07"><h2><small>07</small>把评估放回数据治理系统</h2>
+<figure><div class="lane"><b>数据侧</b><div class="path"><span>原始快照</span><span>事件解析</span><span>规则检查与语义复核</span><span>过程标签</span></div></div><div class="lane"><b>最终交付</b><div class="path"><span>卡片与详情页</span><span>V12 评测</span><span>输出标签</span></div></div><div class="lane"><b>数据治理</b><div class="path"><span>按样本回连</span><span>用途与监督核对</span><span>版本化名单</span><span>训练与独立评测</span></div></div></figure>
+
+<div class="tbl"><table>
+<thead>
+<tr class="header">
+<th>模块</th>
+<th>主要职责</th>
+<th>截至本轮的状态</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>数据治理与 SFT</td>
+<td>管理快照、训练视图、配方和名单</td>
+<td>已有工程基础</td>
+</tr>
+<tr class="even">
+<td>工具解析</td>
+<td>还原具体操作及回执</td>
+<td>Agent B 已做可行性走查</td>
+</tr>
+<tr class="odd">
+<td>失败后应对</td>
+<td>核对路径错误和图片目录拒绝</td>
+<td>已走查反馈时序与恢复案例，尚未据此筛除样本</td>
+</tr>
+<tr class="even">
+<td>记忆、搜索与事实依据</td>
+<td>对有证据的具体问题做语义评审</td>
+<td>已做定向核对，语义评审仍待校准</td>
+</tr>
+<tr class="odd">
+<td>V12</td>
+<td>检查最终卡片与详情页</td>
+<td>规范与工程已交付，实际运行由评测侧负责</td>
+</tr>
+<tr class="even">
+<td>过滤与训练反馈</td>
+<td>验证数据策略对学生模型的作用</td>
+<td>首轮单规则离线试算未替换，尚无训练对照</td>
+</tr>
+</tbody>
+</table></div>
+<p>先把上述判断用于 SFT 选样。OPD 可据此挑选值得重新采样的任务，RL 可复用检查点分析新轨迹。换了动作就需要对应的环境反馈，不能直接沿用旧返回，也不能把未校准标签直接当奖励。</p>
+<p><strong>怎样知道筛选有用？</strong> 保留原配方作为基线，实验组一次只改变一条规则。尽量控制任务分布、训练规模与预算。在独立任务上让学生重新执行，对比 V12 输出质量、同类错误、实际轮次和时延。若平均轮次下降却丢失复杂任务能力，就要回查被替换的样本和任务分布。</p>
+<p><strong>查阅依据</strong>　案例来自 Agent B 的个性化走查、产物来源核查及业务操作核查。原始证据保留在授权环境。监督与试算依据来自平台重放和审查回执。技术细节请从项目首页查看《轨迹质量评估长期原则》《简易版筛选设计》和《治理交接》。</p>
+</section></main></body></html>
