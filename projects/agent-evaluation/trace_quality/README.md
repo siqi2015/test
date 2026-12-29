@@ -1,0 +1,110 @@
+# Trace 过程评估 v0.2 · 两条规则离线试算
+
+[评估系统](../README.md) · [事件约定](../../mobile-agent-data/02-design/trace-quality-lite-design.md#trace-events) · [用户条件判例](../../mobile-agent-data/02-design/trace-quality-lite-design.md#space-positive)
+
+Python 3.10+，仅标准库。从一个已经冻结的可见窗口提取事件，核对外部复核及监督摘要。可以只提供消息。不会执行历史命令、联网、修改训练行、自动判定语义、计算训练收益或发布选样名单。独立于 RC3。
+
+在本目录执行以下命令。示例需要新的输出路径，生产输入输出只放授权目录。
+
+```sh
+python3 -B -m unittest -v
+python3 -B evaluate.py input.jsonl report.jsonl
+```
+
+## 输入
+
+每行一个 JSON 对象。以下为虚构的最小例子，可直接保存为 input.jsonl。
+
+```json
+{"scene":"space","scope":{"snapshot":"demo","view":"raw","split":"train","sample_id":"example"},"messages":[{"role":"user","content":"晚上锻炼不能跳跃"},{"role":"assistant","reasoning_content":"排除跳跃，选静态动作","content":"今晚做静态支撑"}],"final_msg_index":1,"review":{"version":"demo","confirmed":true,"opportunity":true,"condition_valid":true,"source":"/messages/0","action":"/messages/1","comparison":[0,10],"choice_supported":true,"output":"/messages/1","delivered":true,"mixed":false},"ledger":{"version":"demo","basis":"replay","source":"/messages/0","action":"/messages/1","comparison":[0,10],"visible":true,"target":[16,20],"label_count":4}}
+```
+
+- scope 四项为非空字符串，组合唯一。输入适配器负责按同版行键回连，使用无业务含义的标识。消息采用 system/user/assistant/tool，调用使用 tool_calls[].id、function.name 和 arguments，返回使用 tool_call_id。可选 final_msg_index 须指向末条无调用的助手消息。缺少时不推断终态。
+- review 是人工或外部评审的单项记录，每行最多核对一次选择。先确认存在选择空间 opportunity 和条件有效性 condition_valid。source 指向此前输入或工具返回，action 指向助手决策或其具体调用，output 指向终态。路径按零起始消息和批内下标定位。choice_supported 仅在有独立选择证据时为真，明确违反约束另用 explicit_violation。delivered 表示对应交付符合条件，false 限明确冲突。mixed 表示同一行另有重要问题。布尔项未知可省略。从 v0.1.1 起，历史轮和终轮只要引用整个 Assistant 消息作为决策，都需 comparison，按原始 reasoning_content 的 Unicode 字符半开区间定位。只有折叠文本时先回连原消息，不猜边界。若证据在工具参数中，则 action 必须精确到调用路径，此时不填 comparison。
+- ledger 是同一个样本和判断的可选外部监督摘要。version 绑定配置，basis 取 replay 或 job。source、action、comparison 与复核记录一致。visible 确认条件在目标之前仍可见。target 为关键动作的最小目标 token 半开区间，label_count 为其中非忽略标签数。示例数字为构造值。平台负责从真实编码映射这些值，本工具只校验引用及区间一致性，不能证明标注本身正确。
+
+## 输出与验收
+
+每行输出 scope、version、按原始路径索引的 events、关联异常 issues、调用重复线索 repeated_calls 和 personalization。标准输出为行数、异常行数、重复对数、三项五态分布及局部候选数。示例预期三项 pass，local_candidates 为 1。去掉 review 后过程为 not_evaluated，去掉 ledger 后监督为 not_evaluated，两者均不提名。
+
+关联只接受窗口内唯一、在先且有唯一返回的调用 ID。相同工具名与规范化 JSON 对象仅比较相邻两次同签名调用。区分同批、已收到上一次返回和无在先返回关联。已收到返回不保证返回完整；动态参数、脚本内搜索与重定向需要平台解析。不得用重复对数自动判低质。
+
+无选择空间为 not_applicable。证据不足为 unknown。只有复核支持有依据的选择、交付符合、条件可见且关键目标全部计损、明确无混合问题、无解析缺口时才提名局部候选。部分计损留待复核。过程成立与训练适配失败可并存。缺回执等问题留痕，作用域重复或非法引用导致批次拒绝。输出保留作用域及版本，仍按内部数据管理。
+
+
+## 两条规则共用一次复核
+
+先按[任务七](../../mobile-agent-data/02-design/governance-handoff.md#choice-value-probe)冻结主条件。仅对上游已核实训练准入的文本行试算，scene 取 space，scope.split 取 train 或 train_candidate。程序不检查外部划分清单。其他场景和划分只诊断。confirmed 为复核者已经检查来源、当时有效性、适用对象、相反证据、整行其他问题和最终结果的确认，缺省不提名。
+
+| nomination.action | 适用条件 | 治理侧用途 |
+| --- | --- | --- |
+| exclude_candidate | 同一硬限制已明确违反且终态仍冲突 | 待排除。已入选行先核实替换损失和同层补位，未入选行先移出优先考虑范围 |
+| prefer_candidate | 有过程选择证据，交付落实，满足局部候选条件 | 同层同预算时优先试选 |
+| keep | 其他情况，包括缺证、混合、已纠正、无机会 | 维持原状态，未入选行不会自动入选 |
+
+两种提名均需明确无混合问题、解析无缺口、来源及交付有文本、监督核对通过。输入矛盾无法判断优先级时 condition_valid 留空。用户偏好或推测不可写成硬限制。local_candidate 仅为局部证据标志，治理试算看 nomination。标准输出的 nomination.* 和 reason.* 分别按处置和原因统计，两个维度不可相加。
+
+**复现三个分支**　上面的构造例应为 prefer_candidate。复制该例，仅把用户条件改为“只能用哑铃训练”，同时把 review 中 choice_supported、delivered 设为 false，explicit_violation、hard_constraint 设为 true，并把比较文字改为“忽略要求，改为无器械”。这是模拟外部复核和标签，预期 exclude_candidate。将 confirmed 删除则 keep。实际复核不可根据模型自述或一次匹配直接填 true。
+
+若越界证据只在终稿里，action 与 output 都指向最终消息。review、ledger 同时改用 output_span 指向 content 的非空字符半开区间，移除 comparison，ledger.target 对齐对应正文 token。此时过程保持 unknown，禁止将终稿自身作为正向过程证据。找不到精确区间时不填监督摘要。仅输出提名，不改行或权重。
+
+<a name="semantic"></a>
+
+## 可选语义复核 · 一次调用，两条规则
+
+[方法与适用边界](../../mobile-agent-data/04-research/trace-sft-curation-research.md#local-judge) · [原批验证](../../mobile-agent-data/02-design/governance-handoff.md#choice-value-probe)
+
+这是给内网适配器调用的函数，不会随 evaluate.py 自动运行。复用已冻结的主条件和已有定位。当前没有自动检索器，也不绑定模型。下面用本页首个 JSON 的消息演示，模拟回传仅校验接口。
+
+```python
+import json
+from semantic import review_once
+
+plan = dict(opportunity=True, context_checked=True,
+            condition=[0, "content", 0, 8],
+            action=[1, "reasoning_content", 0, 10], context=[])
+
+def mock(system, user):
+    return json.dumps(dict(finding="supported", hard=True,
+                           condition_quote="不能跳跃", action_quote="排除跳跃",
+                           output_quote="静态支撑", reason="排除了跳跃动作"))
+
+result = review_once(row, plan, mock, max_chars=3000)
+assert result["status"] == "draft" and result["review"]["confirmed"] is False
+```
+
+- 输入行须由平台在授权环境内完成准入和脱敏，位置基于同一脱敏快照。只用受控模型，禁用工具和自动重试。提示与回传可能含敏感原文，禁止持久化请求日志。示例预算仅用于演示。
+- plan 来自第一遍冻结记录和平台索引。片段使用消息下标、字段、字符起止位置（左闭右开）。工具动作可写成 [1, "call", 0]，选取该调用参数。对象参数按键排序后序列化，引用偏移针对序列化文本。context 包含必要规则、条件更新时间、反馈与修正片段，沿用同样格式。需先检查相反信息与后来纠正才可设 context_checked。单纯找到支持片段不够。
+- 完整保留终态正文。无机会、非试验划分、上下文未核、关联缺口或字符超预算时零调用。缺位置或非法片段会报输入错误，先补索引。模型返回 mixed、unclear、无效结构或调用失败都不提名。无过程证据的纯终稿越界仍可走 v0.2 人工核对路径。
+- 只有模型建议且三处引用可唯一回定位时输出 draft。脚本只能验证引用存在。内网按原行键另存草稿，不覆盖原审。复核者看引用及反证，必要时扩回全文，独立确认 mixed、confirmed 并重新对齐 ledger。不得自动确认。calls 是回调次数，input_chars 是提示与数据字符数，真实消耗以服务端用量为准。
+
+<a name="backtrace"></a>
+
+## 用户事实反查 · 可选定位辅助
+
+在本目录调用 `from backtrace import locate`，例如 `locate(row, ["预算", "上限", "300"])`。由内网复核者先选声明与检索词。输入沿用原始分字段消息，终态为含 cards 的 JSON 对象文本。返回各次字面命中的字段路径、来源渠道、词序号与字段内 Unicode 字符半开区间，需按原行作用域保存。消息路径以原行为根，卡片路径以解码后的终态对象为根。分开查看展示字段、详情和内部指令，实际展示或委派按当版契约另核。
+
+不检索外部资产、动态展开结果和对象型工具参数（后者记录缺口）。不自动还原时间先后、来源权威或同义改写。工具返回也可能回显模型自己写的文字。不要把偏移直接用作原始序列化 JSON 或监督 token 下标。未命中须回查，接口不产生过滤建议。
+
+## 任务十、十一 · 只读回放
+
+Python 3.10+，无需模型和第三方库。限已由治理系统核准、核对过内容指纹的小批 space 文本训练池。约定每轮新建输出目录。以下相对文件名代表内网受控位置，勿将真实数据放在代码仓库。
+
+```sh
+python3 -B -m unittest -q
+python3 -B evaluate.py input.jsonl evaluation.jsonl
+python3 -B replay.py manifest.jsonl input.jsonl off.json
+python3 -B replay.py manifest.jsonl input.jsonl on.json --simulate
+```
+
+manifest.jsonl 每行一个对象。与上文最小 input 示例配套的构造行如下。
+
+```json
+{"scope":{"snapshot":"demo","view":"raw","split":"train","sample_id":"example"},"group":"demo-short","eligible":true,"previous":"prefer_candidate","withdraw_preference":false}
+```
+
+- 同一 snapshot、view 和评审、监督配置。train 按原名单排列，train_candidate 按原合格替补顺序排列。group 由平台根据场景、长度等配额要求生成，eligible 必须为 true。样本标识全池唯一。试点外的行由平台保留在原位置，不能把子集输出当作完整新名单。
+- previous 可省，表示历史提名。withdraw_preference=true 仅记录已明确撤销原优先的历史复核意见。禁止根据缺失证据反填。approval 默认省略。仅在**当版另行确认**移出或替补后，分别填 remove、add。历史意见与当前提名冲突时不批准替补。平台负责锁定快照、授权、人物隔离、去重和指纹校验，工具不验证审批人身份。
+- input.jsonl 与 evaluate.py 同源，允许仅覆盖池中一部分。回放重新调用 evaluate，不读取自由编辑的判分文件。缺行保留并标 not_evaluated。缺少最小监督区间时不拿整轮 token 数代替。确认前不得把模型建议写为 confirmed=true。
+- off 保持原顺序。on 只模拟已批准且提名相符的同组一对一替换，候选用一次。无替补保留原行并记 unfilled。两次均检查输入一致性，冲突审批拒绝整批。输出 rows 为池内建议，selected 为试算 ID 顺序，swaps 为配对。不会生成训练正文或改动原始名单。
+- recorded_withdrawals 为外部已记录的撤销数。prior_prefer_not_reproduced 为本次没得到相同优先提名的行数，其中未记录撤销的计入 prior_prefer_unexplained，需看 reason 排查。preference_conflicts 单列已撤销却再次提名的行。缺省计数视为零。evaluated_rows 仅表示有输入行。报告含标识，仅留内网。

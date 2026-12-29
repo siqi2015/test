@@ -4,6 +4,19 @@
 
 **应用顺序**　先确认样本与监督范围，再判断过程是否值得示范，最终用独立开发任务验证数据集收益。缺可靠结果时不能直接套用成功池过滤，单题单轨迹无法做同题择优。学生 NLL 只描述适配或难度，改动工具动作后要取得相应反馈。下文是方法适用性分析，未复现论文或验证本地收益。
 
+<a name="local-judge"></a>
+
+## 任务七 · 怎样降低语义复核成本
+
+| 原始依据 | 可借用的做法及边界 |
+| --- | --- |
+| [TRAIL 表 3](https://arxiv.org/pdf/2505.08638v3)与[Lost in the Middle](https://arxiv.org/abs/2307.03172) | 前者观察到输入长度与定位表现负相关，后者展示关键信息位置影响检索。试用局部上下文，同时查遗漏反证。没有证据说明截短必然更准 |
+| [LongMemEval 官方实现](https://github.com/xiaowu0162/LongMemEval) | 单独提供仅含证据会话的 oracle 输入。先用已有位置验证评审，再测自动定位的漏失。手选证据下的表现不能当端到端效果 |
+| [RLCF 论文](https://arxiv.org/pdf/2507.18624v2) | 指令相关检查结合模型与程序验证。这里只保留一项冻结条件，合并询问是否越界、如何落实。一次调用及证据格式是本地设计，未复现论文的 RL 结果 |
+| [AgentEvals 提示](https://github.com/langchain-ai/agentevals/blob/main/python/agentevals/trajectory/llm.py)与[OpenEvals 结构化返回](https://github.com/langchain-ai/openevals/blob/main/python/openevals/llm.py) | 参考提示与结构校验解耦。通用整轨迹准确性评价无法直接定位某项条件，不沿用其总分 |
+
+[本地原型](../../agent-evaluation/trace_quality/README.md#semantic)只做了构造回传检查。应分开记录定位时间、模型用量、无效或缺证回退和复核时间。若证据准备本身需要阅读全文，必须把准备时间计入，不将字符缩减直接当作节省。
+
 ## 任务五的方法取舍
 
 <a name="positive-selection"></a>
