@@ -1,4 +1,4 @@
-# Trace 过程评估 v0.2 · 两条规则离线试算
+# Trace 过程评估 v0.3 · 两条规则离线试算
 
 [评估系统](../README.md) · [事件约定](../../mobile-agent-data/02-design/trace-quality-lite-design.md#trace-events) · [用户条件判例](../../mobile-agent-data/02-design/trace-quality-lite-design.md#space-positive)
 
@@ -10,6 +10,24 @@ Python 3.10+，仅标准库。从一个已经冻结的可见窗口提取事件�
 python3 -B -m unittest -v
 python3 -B evaluate.py input.jsonl report.jsonl
 ```
+
+<a name="diagnostic"></a>
+
+## v0.3 · 一份输入，两种读法
+
+沿用原命令和严格输入。旧适配器无需伪造确认字段。按需在 review 中增加以下字段。
+
+| 字段 | 含义 |
+| --- | --- |
+| source_span | source 对应原始消息 content 中的 Unicode 字符区间，零起始、左闭右开。越界或空白拒绝整批。缺省仍兼容旧输入，有机会时标 source_span_missing |
+| condition_quote | 可选，须与上述区间原文完全相等，仅核对不输出。仅有区间无引文时标 source_quote_unchecked。不要用折叠后的偏移代替原文位置 |
+| input_conflict | true 表示影响当前条件的来源争议尚未解决，阻止两类提名。单纯记录不完整不等于已证实冲突。condition_valid 缺失不自动推断冲突 |
+| problem_refs | 可选，指向内网同 scope、review.version 下冻结问题明细数组的零起始下标。例 [0,2]。仅接受不重复的非负整数。适配器验证引用存在、严重性与 mixed 一致。工具不读明细，不从条数推断严重性 |
+
+- diagnostic.action / reason 是忽略确认门后的规则试算，其他证据要求照旧。confirmed 表示外部确认，flags 并列记录混合问题、未核、无机会、潜在越界、证据缺口等，可同时出现。violation_reported 是外部评审线索。没有确认的硬限制不能据此推断违规。problem_refs 随结果保留，结构异常仍单列 issues。
+- nomination.action / reason 是正式提名。未确认行保持 keep。local_candidate 仅供检查证据。监督独立核对动作引用、条件可见性和计损，不因条件适用性待核而报 unmatched_ledger。引用吻合与监督通过仍不能证明用户事实正确。
+- replay 的 rows[].diagnostic 与 diagnostic_stats 仅供比较。prior_prefer_reproduced 是历史优先与诊断优先的交集，not_evaluated 统计无输入的行。原 stats 与 selected 仅使用正式提名和原有审批规则。诊断不能用于批准或替换，缺少整行输入时没有 diagnostic 对象。
+- 旧 mixed_or_unchecked 细分为 mixed、mixed_unchecked 和 no_opportunity 等。上游争议标 input_conflict，条件待核标 condition_unresolved。旧按原因聚合的脚本需要同步映射。多问题仍只核对一项主决策，其余引用留给复核。
 
 ## 输入
 

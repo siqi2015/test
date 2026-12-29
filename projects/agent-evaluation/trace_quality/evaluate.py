@@ -6,7 +6,7 @@ from pathlib import Path
 import sys
 import tempfile
 
-VERSION = "trace-0.2"
+VERSION = "trace-0.3"
 KEYS = ("snapshot", "view", "split", "sample_id")
 KINDS = {"system": "context", "user": "context", "assistant": "decision", "tool": "observation"}
 
@@ -123,6 +123,23 @@ def verdict(obj, field):
     return value
 
 
+def source_location(row, review, events):
+    """Validate optional offsets against the original message, never echo its text."""
+    span = review.get("source_span")
+    quote = review.get("condition_quote")
+    if span is None and quote is None:
+        return None
+    ref = review.get("source")
+    require(key(ref) and ref in events and events[ref]["kind"] in ("context", "observation"),
+            "bad_source_ref")
+    text = row["messages"][int(ref.split("/")[-1])].get("content")
+    require(isinstance(text, str) and isinstance(span, list) and len(span) == 2
+            and all(type(i) is int for i in span) and 0 <= span[0] < span[1] <= len(text)
+            and key(text[span[0]:span[1]]), "invalid_source_span")
+    require(quote is None or quote == text[span[0]:span[1]], "source_quote_mismatch")
+    return span
+
+
 def personal(row, events):
     """Combine externally reviewed facts. Never infer semantic intent from lexical overlap."""
     review = row.get("review")
@@ -133,6 +150,9 @@ def personal(row, events):
         return result
     require(isinstance(review, dict) and key(review.get("version")), "invalid_review")
     result["review_version"] = review["version"]
+    span = source_location(row, review, events)
+    if span is not None:
+        result["evidence"].update(source=review["source"], source_span=span)
     opportunity = verdict(review, "opportunity")
     if opportunity is not True:
         status = "unknown" if opportunity is None else "not_applicable"
@@ -149,7 +169,7 @@ def personal(row, events):
             result["evidence"][name] = ref
     if output:
         require(events[output].get("final"), "output_not_final")
-    applicable = verdict(review, "condition_valid")
+    applicable = verdict(review, "condition_valid") is True and not review.get("input_conflict")
     used = verdict(review, "choice_supported")
     conflict = verdict(review, "explicit_violation")
     delivered = verdict(review, "delivered")
@@ -157,8 +177,8 @@ def personal(row, events):
     require(not (used and conflict), "contradictory_review")
     result["mixed"] = mixed
     order = list(events)
-    valid = bool(source and action and order.index(source) < order.index(action)
-                 and applicable and (not output or order.index(action) <= order.index(output)))
+    aligned = bool(source and action and order.index(source) < order.index(action)
+                   and (not output or order.index(action) <= order.index(output)))
     # A reviewed violation may be localized directly in the delivered content.
     # This establishes no independent process evidence.
     output_only = review.get("output_span") is not None
@@ -178,10 +198,10 @@ def personal(row, events):
                     and text[offsets[0]:offsets[1]].strip(), "invalid_comparison")
             result["evidence"][field] = offsets
         else:
-            valid = False
+            aligned = False
     elif review.get("comparison") is not None:
         raise ValueError("comparison_requires_decision")
-    if not valid:
+    if not aligned or not applicable:
         result["process"] = check("unknown", "missing_or_inapplicable_evidence")
     elif output_only:
         result["process"] = check("unknown", "output_only")
@@ -210,7 +230,7 @@ def personal(row, events):
             require(isinstance(span, list) and len(span) == 2
                     and all(type(i) is int for i in span) and 0 <= span[0] < span[1]
                     and type(count) is int and 0 <= count <= span[1] - span[0], "invalid_span")
-        if not valid or ledger.get("source") != source or ledger.get("action") != action or (
+        if not aligned or ledger.get("source") != source or ledger.get("action") != action or (
                 any(ledger.get(k) != result["evidence"].get(k) for k in ("comparison", "output_span"))):
             result["supervision"] = check("unknown", "unmatched_ledger")
         elif visible is False or (span and not count):
@@ -227,7 +247,7 @@ def personal(row, events):
     return result
 
 
-def nominate(row, review, issues):
+def suggest(row, review, issues):
     """Dry run only. Caller supplies a frozen, eligibility-checked training view."""
     def keep(reason):
         return {"action": "keep", "reason": reason}
@@ -237,10 +257,16 @@ def nominate(row, review, issues):
     if issues:
         return keep("event_gaps")
     facts = row.get("review") or {}
-    if verdict(facts, "confirmed") is not True:
-        return keep("unconfirmed")
+    if not facts:
+        return keep("no_review")
+    if facts.get("opportunity") is not True:
+        return keep("no_opportunity" if facts.get("opportunity") is False else "opportunity_unclear")
+    if facts.get("input_conflict"):
+        return keep("input_conflict")
+    if facts.get("condition_valid") is not True:
+        return keep("condition_unresolved")
     if review.get("mixed") is not False:
-        return keep("mixed_or_unchecked")
+        return keep("mixed" if review.get("mixed") else "mixed_unchecked")
     if review["supervision"]["status"] != "pass":
         return keep("unverified_supervision")
     for field in ("source", "output"):
@@ -259,15 +285,68 @@ def nominate(row, review, issues):
     return keep("insufficient_evidence")
 
 
+def diagnostics(row, decision, issues):
+    """Collect independent signals even if a stronger guard prevents nomination."""
+    facts = row.get("review") or {}
+    confirmed = verdict(facts, "confirmed") is True
+    flags = []
+    if issues:
+        flags.append("event_gaps")
+    if not confirmed:
+        flags.append("unconfirmed")
+    if not facts:
+        flags.append("no_review")
+    else:
+        if verdict(facts, "input_conflict"):
+            flags.append("input_conflict")
+        if verdict(facts, "explicit_violation"):
+            flags.append("violation_reported")
+            if verdict(facts, "hard_constraint") is not True:
+                flags.append("hardness_unconfirmed")
+            if verdict(facts, "delivered") is True:
+                flags.append("delivery_corrected")
+        if verdict(facts, "mixed"):
+            flags.append("mixed")
+        if facts.get("opportunity") is not True:
+            flags.append("no_opportunity" if facts.get("opportunity") is False else "opportunity_unclear")
+        else:
+            if facts.get("mixed") is None:
+                flags.append("mixed_unchecked")
+            if facts.get("condition_valid") is not True:
+                flags.append("condition_unresolved")
+            if "source_span" not in decision["evidence"]:
+                flags.append("source_span_missing")
+            elif facts.get("condition_quote") is None:
+                flags.append("source_quote_unchecked")
+            if decision["supervision"]["status"] != "pass":
+                flags.append("unverified_supervision")
+    # Only opaque per-row indexes cross the output boundary. Details stay in the sidecar.
+    refs = facts.get("problem_refs", [])
+    require(isinstance(refs, list) and all(type(i) is int and i >= 0 for i in refs)
+            and len(set(refs)) == len(refs), "invalid_problem_refs")
+    if refs:
+        flags.append("problems_recorded")
+    return {**suggest(row, decision, issues), "confirmed": confirmed,
+            "flags": flags, "problem_refs": refs}
+
+
+def nominate(diagnostic):
+    if not diagnostic["confirmed"]:
+        reason = diagnostic["reason"]
+        return {"action": "keep", "reason": reason if reason in ("outside_pilot", "event_gaps") else "unconfirmed"}
+    return {k: diagnostic[k] for k in ("action", "reason")}
+
+
 def evaluate(row):
     scope = dict(zip(KEYS, identity(row)))
     events, issues, repeats = index(row)
     decision = personal(row, events)
     if issues:
         decision["local_candidate"] = False
+    diagnostic = diagnostics(row, decision, issues)
     return {"scope": scope, "version": VERSION, "events": events, "issues": issues,
             "repeated_calls": repeats, "personalization": decision,
-            "nomination": nominate(row, decision, issues)}
+            "diagnostic": diagnostic, "nomination": nominate(diagnostic)}
 
 
 def run(source, destination):
@@ -287,6 +366,9 @@ def run(source, destination):
                     raise ValueError(f"line {line_no}: {reason}") from None
                 print(json.dumps(result, ensure_ascii=False), file=staging)
                 nomination = result["nomination"]
+                stats["diagnostic." + result["diagnostic"]["action"]] += 1
+                for flag in result["diagnostic"]["flags"]:
+                    stats["flag." + flag] += 1
                 stats["nomination." + nomination["action"]] += 1
                 stats["reason." + nomination["reason"]] += 1
                 stats["rows"] += 1

@@ -53,15 +53,25 @@ def replay(manifest, inputs, enabled=False):
                 require(isinstance(data, dict) and key(data.get("version")), "invalid_version")
                 version = (data["version"], data.get("basis") if name == "ledger" else None)
                 require(versions.setdefault(name, version) == version, "mixed_version")
-        results[ref] = evaluate(row)["nomination"]
+        evaluated = evaluate(row)
+        results[ref] = {**evaluated["nomination"], "diagnostic": evaluated["diagnostic"]}
 
     waiting = defaultdict(deque)
-    detail, counts = [], Counter()
+    detail, counts = [], Counter(dict.fromkeys((*ACTIONS, "recorded_withdrawals",
+        "preference_conflicts", "prior_prefer_not_reproduced", "prior_prefer_unexplained"), 0))
+    preview = Counter(dict.fromkeys((*ACTIONS, "not_evaluated", "prior_prefer_reproduced",
+                                     "preference_conflicts"), 0))
     for ref, item in pool.items():
         result = results.get(ref, {"action": "keep", "reason": "not_evaluated"})
         action = result["action"]
         approved = item.get("approval")
         withdrawn = item.get("withdraw_preference", False)
+        diagnostic = result.get("diagnostic")
+        suggestion = diagnostic["action"] if diagnostic else "not_evaluated"
+        preview[suggestion] += 1
+        if suggestion == "prefer_candidate":
+            preview["prior_prefer_reproduced"] += int(item.get("previous") == "prefer_candidate")
+            preview["preference_conflicts"] += int(withdrawn)
         if withdrawn:
             counts["recorded_withdrawals"] += 1
             if action == "prefer_candidate":
@@ -96,6 +106,7 @@ def replay(manifest, inputs, enabled=False):
     return {"recipe": RECIPE, "evaluator": VERSION, "enabled": enabled,
             "versions": versions, "baseline": [r[3] for r in baseline],
             "selected": selected, "swaps": swaps, "unfilled": gaps, "rows": detail,
+            "diagnostic_stats": dict(preview),
             "stats": {**counts, "evaluated_rows": len(results), "pool": len(pool),
                       "replacements": len(swaps), "unfilled": len(gaps)}}
 

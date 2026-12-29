@@ -106,6 +106,7 @@ def proposal(row, plan, packet, raw):
              "condition_valid": True, "hard_constraint": obj["hard"], "confirmed": False,
              "choice_supported": positive, "explicit_violation": not positive,
              "delivered": positive, "mixed": None}
+    draft["source_span"] = spans["condition"]
     if plan["action"][1] == "reasoning_content":
         draft["comparison"] = spans["action"]
     return {"status": "draft", "finding": finding, "spans": spans, "review": draft}

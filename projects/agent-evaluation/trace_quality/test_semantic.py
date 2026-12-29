@@ -30,6 +30,7 @@ class SemanticReview(unittest.TestCase):
         self.assertEqual(data["output"], self.row["messages"][6]["content"])
         self.assertNotIn("SECRET", str(data))
         self.assertEqual(result["spans"]["condition"], [6, 10])
+        self.assertEqual(result["review"]["source_span"], [6, 10])
         self.assertEqual(result["review"]["comparison"], [3, 9])
         self.assertNotIn("静态", str(result))
         self.row["review"] = result["review"]
