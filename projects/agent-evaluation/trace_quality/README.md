@@ -234,3 +234,64 @@ assert summary["staged"]["hit"] == 1 and summary["decision"]["skipped"] == 2
 - decision、claim 分别取两项原型的 status。risk、audit 用事先冻结的布尔值。只在原问题同一事实、限定和风险上明确命中才标 hit。同一行其他发现另记。有效响应逐项填 hit / miss / unresolved，响应无效或未能执行时 matches 为空。整行 inconclusive 仍可能命中个别问题。
 - all、decision、risk_audit、staged 分别对应全送、只按正向、风险加抽查、三者并集。selected 是模拟送检行数，audit_only 是其中仅抽查触发行数，valid_rows 只表示回包有效。均不等于实际调用次数。
 - issues = skipped（未送）+ failed（送检但无有效回包）+ hit + miss + unresolved。outside 单列。输出只有汇总，缺行、重复行和漏标会报错。另报新增发现、误报、用量和复核工时。该对照不能估算总体召回率。
+
+<a name="review-queue"></a>
+### 治理接入 · 待复核队列
+
+[review_queue.prepare](review_queue.py) 读取审批前、已由平台核定资格的 space 文本训练池。两个输入分别采用 decision_probe 和 claim_review_v2 的冻结结果，均需 confirmed=False。采集时在结果外层添加 run_id，关联当时的模型、提示、来源切片、预算和响应处理口径。两项可使用不同来源版本，需明确记录差异。禁止事后用新编号覆盖旧批次。
+
+```python
+from review_queue import prepare
+from replay import replay
+
+queue = prepare(pool, decisions, claims, decision_run="d1", claim_run="c1")
+assert queue["baseline"] == replay(pool, [])["selected"]
+# 另行复核并核对监督位置之后，才有 reviewed 和新审批清单 approved_pool
+trial = replay(approved_pool, reviewed, enabled=True)
+```
+
+- 以 snapshot、view、split、sample_id 回连。队列保留全池顺序，baseline 只列 train。不同版本、重复行、越界行或预带审批拒收。程序校验结果标识，真实运行来源、资格及场景由上游核实。
+- decision 报正向草稿，risk 报个人事实疑点，both 同时保留。risk_indices 是同版 claims 数组的零起始位置，原动作与引文位置回查两份冻结结果。inconclusive 也可能含可核对的具体风险。gap 表示无已报线索且核查有缺口。no_signal 表示两项完成且未报线索。两者均无质量保证。
+- 明确路由跳过时由适配器写 skipped，未提供结果记 not_evaluated。两项原状态分别保留，即使已发现某项线索也需检查另一项是否缺失。结果只用于分派复核，无提名、审批和替换权限。详见[治理示例](../../mobile-agent-data/01-overview/data-governance.md#trace-queue)。
+- 本地运行 python3 -B -m unittest -v test_review_queue，分别验证模拟模型输出接入、复核前后名单差异及异常输入。测试中的复核与审批是独立构造的输入。
+
+<a name="quota-preview"></a>
+### 新建文本训练集 · 组内优选对照
+
+[quota_preview.py](quota_preview.py) 复用 replay 的行键、版本和提名校验。新建池可以全部来自 train_candidate。先由平台按原配方完成训练资格、隔离、去重、长度门控和已批准排除，提供有序的 space 合格池。分组由上游决定，只适用独立的行数配额。没有正式配额时只能做构造验证。
+
+```python
+from quota_preview import freeze, compare
+table = freeze(manifest, reviewed_inputs, pool_version="demo-1")
+trial = compare(table, {"short": 2, "long": 1})
+```
+
+- manifest 沿用 replay 的 scope、eligible 和 group。pool_version 对应平台冻结的成员、顺序、排除、复核及分组依据。不要带旧换样 approval。comparable 由上游确认同等复核深度及组内用途可比，省略默认为 false。supervised_tokens 可选，填写同一训练视图整行实际计损 token 数，不能用单次调用的 label_count 代替。
+- 只使用正式 nomination。可比较且未撤销的 prefer_candidate 进入 preferred。普通对照 ordinary 限同样已复核、明确 choice_supported=false 且 delivered=true、提名原因为 insufficient_evidence 的行。未知不能填 false。其他行 fixed 保持基线入选状态。待排除不等于已批准排除，仍须单独处理。AI 草稿不得填入 reviewed_inputs。
+- baseline 取各组原序前 N 条。selected 将界外最靠前的优选行与界内最靠后的可比普通行等量互换，最终按原池相对顺序列出。added 与 displaced 分列。groups 记录配额、实取、缺口和等待名额的优选数。整行监督量有缺失时对应总量为 None。仅在可信冻结表上反复 compare，不重跑模型。
+- 联验先要求 baseline 与平台原配方成员和顺序一致。若依赖跨组去重、嵌套档联动、总 token 上限等约束，交平台原选样器统一校验。单组性质测试不能证明多档可发布。本工具不导出正文、不修改权重或审批。
+
+<a name="claim-local-audit"></a>
+### 任务十六 · 冻结回包按声明复算
+
+[claim_local_audit.audit](claim_local_audit.py) 仅用于原始回包与原始证据包一一对应的离线诊断。无网络或模型调用。任务十五使用完整来源，在授权环境按原行键、版本和指纹核对字段、来源排序与响应后运行。优先直接读取当时发出的 packet。无法复现的行单列，不用当前切片补齐。函数本身不能验证历史来源归属。
+
+```python
+import json
+from claim_local_audit import audit
+from evaluate import unique_fields
+
+packet = json.loads(frozen_packet_json, object_pairs_hook=unique_fields)
+result = audit(raw_response, packet["fields"], packet["sources"])
+```
+
+| status | 读法 |
+| --- | --- |
+| strict | 通过原版 validate，包括空声明或有待核项的合法响应。只表示协议通过 |
+| partial | 有局部线索，同时存在失败声明。原行仍计为严格无效 |
+| all_rejected | 声明全部被隔离 |
+| invalid_response / invalid_packet | 全局结构、覆盖或输入异常，不返回线索 |
+
+按字段 id 与该字段内的原始零起始 index 回查 retained 和 rejected。引用错误记录 quote、focus、ref_quote 或原版引用错误码。若多个声明定位到同一字段同一关键短语区间，即使其中一条证据无效，也隔离全部可定位的重复项。原句或关键短语本身无法定位时，不猜测对应位置。risk_count 按声明计，不是问题数。unknown_count 和 flags 保留原程序降级原因。禁止把局部结果送入正式提名、审核或选样接口。
+
+先核对 strict_valid 和原版逐行一致，再单列 partial 恢复的线索。对同一问题人工去重，先看会影响交接的风险，再抽查仅字面不一致的待核项。保留其余未知，不自动提为支持。详见[内网复算要求](../../mobile-agent-data/02-design/governance-handoff.md#claim-local-check)。

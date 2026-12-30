@@ -20,7 +20,7 @@ def records(path):
                 raise ValueError(f"invalid_json_line_{number}") from None
 
 
-def replay(manifest, inputs, enabled=False):
+def join_reviews(manifest, inputs, *, require_baseline):
     # The manifest is independent of coverage. Unreviewed rows retain their place.
     pool, ids, versions = {}, set(), {}
     for row in manifest:
@@ -41,7 +41,8 @@ def replay(manifest, inputs, enabled=False):
         require(versions.setdefault("scope", ref[:2]) == ref[:2], "mixed_snapshot_or_view")
         pool[ref] = row
     baseline = [r for r in pool if r[2] == "train"]
-    require(baseline, "empty_baseline")
+    if require_baseline:
+        require(baseline, "empty_baseline")
     results = {}
     for row in inputs:
         ref = identity(row)
@@ -56,6 +57,11 @@ def replay(manifest, inputs, enabled=False):
         evaluated = evaluate(row)
         results[ref] = {**evaluated["nomination"], "diagnostic": evaluated["diagnostic"]}
 
+    return pool, baseline, results, versions
+
+
+def replay(manifest, inputs, enabled=False):
+    pool, baseline, results, versions = join_reviews(manifest, inputs, require_baseline=True)
     waiting = defaultdict(deque)
     detail, counts = [], Counter(dict.fromkeys((*ACTIONS, "recorded_withdrawals",
         "preference_conflicts", "prior_prefer_not_reproduced", "prior_prefer_unexplained"), 0))
