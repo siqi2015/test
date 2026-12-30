@@ -295,3 +295,26 @@ result = audit(raw_response, packet["fields"], packet["sources"])
 按字段 id 与该字段内的原始零起始 index 回查 retained 和 rejected。引用错误记录 quote、focus、ref_quote 或原版引用错误码。若多个声明定位到同一字段同一关键短语区间，即使其中一条证据无效，也隔离全部可定位的重复项。原句或关键短语本身无法定位时，不猜测对应位置。risk_count 按声明计，不是问题数。unknown_count 和 flags 保留原程序降级原因。禁止把局部结果送入正式提名、审核或选样接口。
 
 先核对 strict_valid 和原版逐行一致，再单列 partial 恢复的线索。对同一问题人工去重，先看会影响交接的风险，再抽查仅字面不一致的待核项。保留其余未知，不自动提为支持。详见[内网复算要求](../../mobile-agent-data/02-design/governance-handoff.md#claim-local-check)。
+
+<a name="reference-probe"></a>
+### 任务十九 · 来源短句编号对照
+
+[claim_reference_probe.py](claim_reference_probe.py) 在冻结旧批上单独试验。来源改为按顺序编号的短句，保留原消息偏移和来源类别。字段原句、关键短语及判断规则沿用 v0.2。编号只定位文本，模型仍可能选错证据。仅供离线比较，不得输入选样接口。
+
+```python
+import claim_reference_probe as ref
+import claim_review as base
+
+# 先核对 row、sources 与旧版完整 packet 的顺序、文本和版本一致
+evidence = base.excerpts(row, sources)
+mapping = ref.coverage(evidence, t16_result["retained"])
+plan = ref.probe(row, sources, max_chars=budget)
+# 仅在另行安排真实对照时对 ready 行调用一次
+# result = ref.probe(row, sources, judge, max_chars=budget)
+```
+
+1. coverage 只读任务十六保留的引用位置。within 指完全落进一条自然短句，cut 指落在长句切分段，crosses 指跨界或不能完整覆盖，以上按引用计。no_ref_claims 按无引用声明计。失败旧引文不在分母中。不能据此估计新模型会选对多少。
+2. probe 不传 judge 就不调用服务。先核对 source_count、fragment_count、cut_count、input_chars、超预算和覆盖损失，不能截断或默默删除来源。字符预算计提示与输入 JSON，服务模板和 schema 的实际用量另记。
+3. judge(system, packet, schema) 使用服务端 JSON Schema 约束，返回原始 JSON 字符串。refs 是当前包内的整数编号数组。按原顺序分句，长句每 160 个 Python 字符切分。空白片段略过，偏移保留。原始回包和恢复引文后的 JSON 各限 65536 字符，超限单列。拒绝沿用旧引用格式和无约束重试。
+4. strict 只代表该协议校验通过。states 单独记录字段状态。无效编号和重复引用按声明隔离。来自同一上游片段的两句不能单独证明来源冲突，涉及长句强制切分的引用也转为待核。结果保留短句 id、原来源 parent 与消息内半开区间。评估正确性需回查完整上下文、反证、主体、时点和限定词。
+5. [内网试验步骤](../../mobile-agent-data/02-design/governance-handoff.md#reference-check)要求按旧批全体及两版均可评子集分别报告。对比基准为原严格回包及任务十六局部复算两套结果。
