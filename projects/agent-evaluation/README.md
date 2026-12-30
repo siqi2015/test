@@ -2,7 +2,7 @@
 
 [首版架构](#architecture) · [验收预期](#first-acceptance) · [技术架构三图](../mobile-agent-data/01-overview/agent-system-review/README.md) · [评测总设计](../mobile-agent-data/02-design/evaluation-design.md#evaluation-system) · [分工与边界](../mobile-agent-data/02-design/evaluation-design.md#eval-collaboration)
 
-**[Trace 过程评估 v0.3](trace_quality/README.md)**　当前分支的独立离线模块。v0.2 已完成内网子集回放，v0.3 将诊断与正式提名分开，待同批复验。
+**[Trace 过程评估 v0.3](trace_quality/README.md)**　当前分支的独立离线模块。v0.2 已完成内网子集回放，v0.3 诊断与正式提名已在同批分开验证。自动语义评审另验。
 
 **[内部工程候选版已推送](rc3/pilot.md#handoff-status)**　按 Agent B 最终回执，六项修订已完成，平台离线 mock 与项目回归通过。可交评测侧联调。据补交回执，完整规范已入内部候选分支，摘要与核定原件一致。尚未正式发布。
 

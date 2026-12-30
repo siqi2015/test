@@ -126,3 +126,27 @@ manifest.jsonl 每行一个对象。与上文最小 input 示例配套的构造�
 - input.jsonl 与 evaluate.py 同源，允许仅覆盖池中一部分。回放重新调用 evaluate，不读取自由编辑的判分文件。缺行保留并标 not_evaluated。缺少最小监督区间时不拿整轮 token 数代替。确认前不得把模型建议写为 confirmed=true。
 - off 保持原顺序。on 只模拟已批准且提名相符的同组一对一替换，候选用一次。无替补保留原行并记 unfilled。两次均检查输入一致性，冲突审批拒绝整批。输出 rows 为池内建议，selected 为试算 ID 顺序，swaps 为配对。不会生成训练正文或改动原始名单。
 - recorded_withdrawals 为外部已记录的撤销数。prior_prefer_not_reproduced 为本次没得到相同优先提名的行数，其中未记录撤销的计入 prior_prefer_unexplained，需看 reason 排查。preference_conflicts 单列已撤销却再次提名的行。缺省计数视为零。evaluated_rows 仅表示有输入行。报告含标识，仅留内网。
+
+<a name="claim-review"></a>
+
+## 任务十三 · 个人前提核查（claim-review-0.1）
+
+独立于 v0.3 提名逻辑。输入为已准入的 space 文本行，必须有终态索引，终态正文是含 cards 的 JSON。检查顶层和卡片 greeting、chips 中的 displayText、content 与 clawAgentPrompt。平台须独立核对当版字段清单。未映射的新字段、图片、HTML、脚本生成内容、历史思考均不在本轮覆盖范围。
+
+内网适配器按原消息分段生成 sources，不能拿旧判或已知问题位置筛选证据。每项为 [消息下标, 起点, 终点, 来源类型]，基于相同快照的 content 原文，Unicode 左闭右开。user 可用 explicit、memory、behavior、profile、inference、example、other，tool 可用 external、example、rule、other，system 仅 rule、example。按段落实际来源标记，用户消息里的示例不得标成用户自述。未知段用 other。完整保留日期、否定、条件、相反证据。来源片段可多选，不能来自助手、终态或未来消息。适配器负责来源准确性及准入，脚本只校验角色和范围。
+
+```python
+from claim_review import review_claims
+
+# 示例仅适用于第零条 user 正文为“昨日到店用餐”的构造行
+sources = [[0, 0, 6, "behavior"]]
+probe = review_claims(row, sources, max_chars=budget)
+if probe["status"] == "ready":
+    result = review_claims(row, sources, internal_judge, max_chars=budget)
+```
+
+internal_judge(system, user) 返回 JSON 字符串。内网自行配置受控模型、禁用工具、日志与隐式重试，记录用量和耗时。budget 是两段提示的字符上限，非 token，模型侧须另计模板、上下文和输出限额。零调用预检后再决定是否调用。整行一次，不丢弃低分字段。调用前禁止拼入评审结论、旧引用或标签。调用后只保存不含原文的结果及内网版本映射。
+
+- ready 仅表示可发包。outside_pilot、invalid_input、need_context、over_budget 均未调用。call_failed、invalid_response 不自动重试。漏字段、重复 ID、虚假引文或无效来源索引导致整次响应作废。
+- draft 是待核草稿。inconclusive 包括无声明、未知字段或未知依据。两者均可留存已提取的候选，但均不代表合格。fields 和 states 按字段 ID 对应，claims[].span 相对解码后的单个字段，sources 索引指向本次来源数组。字符位置不能代替监督 token 范围。来源索引合法不证明语义支持，逐字段返回也不保证枚举完整。
+- 只有示例、通用检索或推测支撑的 supported 降为 unknown。unsupported 表示当前证据包缺乏支持，需回查完整可见前缀。不得自动写入 mixed、confirmed、approval 或作为选样名单输入。结果另存，按 scope、原行指纹、来源切分、模型及提示版本回连。
