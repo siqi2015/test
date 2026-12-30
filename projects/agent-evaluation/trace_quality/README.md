@@ -150,3 +150,42 @@ internal_judge(system, user) 返回 JSON 字符串。内网自行配置受控模
 - ready 仅表示可发包。outside_pilot、invalid_input、need_context、over_budget 均未调用。call_failed、invalid_response 不自动重试。漏字段、重复 ID、虚假引文或无效来源索引导致整次响应作废。
 - draft 是待核草稿。inconclusive 包括无声明、未知字段或未知依据。两者均可留存已提取的候选，但均不代表合格。fields 和 states 按字段 ID 对应，claims[].span 相对解码后的单个字段，sources 索引指向本次来源数组。字符位置不能代替监督 token 范围。来源索引合法不证明语义支持，逐字段返回也不保证枚举完整。
 - 只有示例、通用检索或推测支撑的 supported 降为 unknown。unsupported 表示当前证据包缺乏支持，需回查完整可见前缀。不得自动写入 mixed、confirmed、approval 或作为选样名单输入。结果另存，按 scope、原行指纹、来源切分、模型及提示版本回连。
+
+<a name="decision-probe"></a>
+
+## 任务十四 · 从实际调用定位正向决策
+
+`decision_probe.py` 是独立只读探针。与[任务十三](#claim-review)共用行结构、来源分段、终态字段及预算约定。由平台预先冻结允许的检索工具名、已准入文本行和来源片段。只发给获准内网模型。工具名若是通用执行器，适配器须先检查每个命令的用途和参数脱敏，不能保证时整行暂缓。程序不执行记录中的调用。
+
+```python
+from decision_probe import discover
+
+plan = discover(row, sources, tools=["search"], max_chars=budget)
+if plan["status"] == "ready":
+    result = discover(row, sources, internal_judge, tools=["search"], max_chars=budget)
+```
+
+- 工具名按实际契约替换。候选来自完整调用序列，按原始路径匹配回执。字段覆盖与来源选择由平台独立检查，包含必要规则、实际用户条件、反证与纠正。调用回执只自动提供路径，需纳入判断的返回文字通过 sources 提供。隐藏既有评审、提名及监督量。预检只计字符，另核 tokenizer 预算。每行最多一次调用，失败不重试。
+- 无白名单动作、关联异常、缺个人条件、超预算分别报 no_eligible_call、event_gaps、need_context、over_budget。模型可返回 unknown 或 no_choice。上述情况均不能推断整行质量。draft 最多一项，不能代表覆盖所有动作。
+- basis 区间指向调用前原消息 content。argument_span 相对 function.arguments，字符串原样，字典按 semantic.clip 的 JSON 序列化。delivery_span 相对解码后的终态字段。回执关联不代表成功，内部指令不代表已执行。timed_switch_candidate 需要不同地名、展示规则与地点落位的引文，词面一致仍须核对先后和语义。缺失该标记不证明没有切换。
+- 结果按 scope、证据分段、工具表、模型和提示版本独立留存。不可直接写为 v0.3 review。回查选择的实际作用和整行风险，按本次发现的动作路径重新核对监督。发现不同动作时禁止借用旧 ledger，缺证留未知。
+
+<a name="staged-review"></a>
+
+## 分阶段调度（只读原型）
+
+`staged_review.py` 复用上述两个探针。上游独立检查硬限制，按冻结规则传入 hard_status（clear、flagged、unknown）。后两种始终保留 hard_review_needed，不因正向判断或个人前提检查而清除。缺证填 unknown。此入口不能替代硬约束检查。
+
+```python
+from staged_review import run_stages, triggers
+
+result = run_stages(row, sources, internal_judge, tools=allowed_tools,
+                    decision_budget=decision_chars, claim_budget=claim_chars,
+                    hard_status="unknown", risk=risk_hit, audit=sampled,
+                    policy="staged")
+```
+
+- policy=staged 先找正向选择。decision.status=draft、独立风险提示 risk 或预先抽查 audit 满足任一项即尝试交接核查，多个条件只触发一次。risk 由上游在看模型结果前用统一规则标注，例如交接带明确人数、预算上限等待核参数。audit 用同版行键分层固定，保留无工具、普通和弱信号对照。两项都是调度依据，不能用历史判定代填。policy=independent 对所有可运行行分别调用两个探针，用于基准对照。
+- 省略 judge 或传 None 只预检。两个预算分别计提示字符，仍需调用侧控制总费用及模型上下文。pending_decision 表示预检待第一阶段，not_reviewed 表示成功构包但未路由。失败、跳过、无机会一律不算已核通过。两次回调必须无状态且不隐式重试。
+- calls、sent_chars 统计尝试调用次数及发送给回调的提示字符。skipped_claim_chars 仅统计因路由跳过、原本可发送的第二包。repeated_payload_chars 仅计两包重复的 fields 和 sources 序列化数组，不保存原文，不能等同真实 token 节省。失败成本和实际 token 由服务端另记。
+- 既有独立结果可先用 `triggers(decision_status, risk=risk_hit, audit=sampled)` 离线重放。须对齐 scope、原文与来源分段、模型、提示、预算及版本。缺失第二阶段结果只能记未知，不能推算其判断。不得二次调用已冻结批次来补齐指标。
