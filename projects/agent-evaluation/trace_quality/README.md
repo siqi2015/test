@@ -189,3 +189,48 @@ result = run_stages(row, sources, internal_judge, tools=allowed_tools,
 - 省略 judge 或传 None 只预检。两个预算分别计提示字符，仍需调用侧控制总费用及模型上下文。pending_decision 表示预检待第一阶段，not_reviewed 表示成功构包但未路由。失败、跳过、无机会一律不算已核通过。两次回调必须无状态且不隐式重试。
 - calls、sent_chars 统计尝试调用次数及发送给回调的提示字符。skipped_claim_chars 仅统计因路由跳过、原本可发送的第二包。repeated_payload_chars 仅计两包重复的 fields 和 sources 序列化数组，不保存原文，不能等同真实 token 节省。失败成本和实际 token 由服务端另记。
 - 既有独立结果可先用 `triggers(decision_status, risk=risk_hit, audit=sampled)` 离线重放。须对齐 scope、原文与来源分段、模型、提示、预算及版本。缺失第二阶段结果只能记未知，不能推算其判断。不得二次调用已冻结批次来补齐指标。
+
+<a name="claim-review-v2"></a>
+### 个人前提核查 v0.2 · 独立验证
+
+[claim_review_v2.py](claim_review_v2.py) 与 v0.1 并存。仅在授权环境对同版 space 的 train / train_candidate 核查。现有分阶段调度仍使用 v0.1，先按[复验协议](../../mobile-agent-data/02-design/governance-handoff.md#claim-v2-pilot)比较。
+
+```python
+import claim_review as old
+import claim_review_v2 as new
+
+# 仅对原始响应和当时的完整输入执行，无服务调用
+audit = new.audit_v1(raw, old.inventory(row), old.excerpts(row, sources))
+plan = new.review_claims(row, sources, max_chars=budget)
+# 内网适配器确认支持 JSON Schema 后才执行
+if plan["status"] == "ready":
+    result = new.review_claims(row, sources, judge, max_chars=budget)
+```
+
+- audit 的 strict 为原样有效，formatting_only 为原样或仅去掉围栏、字段级字符串 note/state_note 后有效。两者相减才是纯格式修复增量。checked 空声明保持无效。缺原文单列不可复算。
+- judge(system, packet, schema) 须将第三参用于服务端结构约束，返回原始 JSON 字符串。接口不支持就停止实调。每行最多一次，无重试。预算按提示与数据字符计，不含结构约束和模板，另记实际 token、耗时与复核时间。
+- 字段逐一返回 checked（至少一条）、none 或 unknown。脚本检查字段覆盖、唯一连续引用和关键短语，保存位置、原判断和复核标记。位置按 Python 字符下标左闭右开，声明相对字段，来源相对消息。直接来源仅限 explicit / memory / behavior，来源归类仍需核实。第三人称摘要不能仅凭 user 角色标成自述。
+- 仅间接支持、关键短语未在直接引文中出现、假设语气不明确均转待核。原文相同也可能主体不同或含否定，同义改写可能被拦截。draft 只供复核，inconclusive 有未决项，no_claims_reported 仅表示模型未报声明。所有结果 confirmed=False，不生成筛选名单。
+- 默认保留全量切片。另设 compact=True 对照时移除 example 和 external，按 original_id 回查。先核对遗漏的反证，再谈成本收益。
+
+<a name="claim-replay"></a>
+### 按历史问题离线复算
+
+[claim_replay.compare](claim_replay.py) 只读，不调用模型。每次只比较一个冻结批次、一个核查版本、一种输出处理口径和一种决策口径。先对全部行独立核查，冻结输出后再导入历史问题、人工判定和路由条件。
+
+```python
+from claim_replay import compare
+from evaluate import identity
+
+scope = dict(snapshot="demo", view="v1", split="train", sample_id="demo")
+# 每行都要列出，无历史问题时用空字典。True 表示本次适用。
+frozen = {identity(dict(scope=scope)): {"quantity": True, "frequency": True, "structure": False}}
+rows = [dict(scope=scope, decision="no_choice", risk=False, audit=True,
+             claim="inconclusive", matches={"quantity": "hit", "frequency": "miss"})]
+summary = compare(frozen, rows)
+assert summary["staged"]["hit"] == 1 and summary["decision"]["skipped"] == 2
+```
+
+- decision、claim 分别取两项原型的 status。risk、audit 用事先冻结的布尔值。只在原问题同一事实、限定和风险上明确命中才标 hit。同一行其他发现另记。有效响应逐项填 hit / miss / unresolved，响应无效或未能执行时 matches 为空。整行 inconclusive 仍可能命中个别问题。
+- all、decision、risk_audit、staged 分别对应全送、只按正向、风险加抽查、三者并集。selected 是模拟送检行数，audit_only 是其中仅抽查触发行数，valid_rows 只表示回包有效。均不等于实际调用次数。
+- issues = skipped（未送）+ failed（送检但无有效回包）+ hit + miss + unresolved。outside 单列。输出只有汇总，缺行、重复行和漏标会报错。另报新增发现、误报、用量和复核工时。该对照不能估算总体召回率。
